@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { getSiteContent } from "../../sanity/content";
-import { isIndexable, isLocale, locales, ogLocales, siteUrl } from "../../i18n/config";
+import { defaultLocale, isIndexable, isLocale, locales, ogLocales, siteUrl } from "../../i18n/config";
 import Analytics from "../../components/Analytics";
 
 type Props = {
@@ -39,7 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: `/${locale}`,
       languages: {
         ...Object.fromEntries(locales.map((l) => [l, `/${l}`])),
-        "x-default": "/",
+        // x-default ke halaman bahasa default, bukan "/" (yang me-redirect 307 sesuai bahasa).
+        "x-default": `/${defaultLocale}`,
       },
     },
     icons: {
