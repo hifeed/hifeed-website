@@ -30,8 +30,8 @@ export interface SequenceConfig {
   easeTau?: number;
 }
 
-const WARM_RADIUS = 10; // decoded bitmaps kept ahead/behind (each ~1.5MB of memory at ~600px)
-const KEEP_RADIUS = 18;
+const WARM_RADIUS = 14; // decoded bitmaps kept ahead/behind for zero-stall touch scrubbing
+const KEEP_RADIUS = 24;
 
 /** Phones get the lighter frame set. */
 export function isSmallScreen(): boolean {
@@ -48,7 +48,7 @@ export function canAnimateSequence(): boolean {
 function loadOrder(count: number): number[] {
   const order: number[] = [0, count - 1];
   const seen = new Set(order);
-  for (let step = 16; step >= 1; step = Math.floor(step / 2)) {
+  for (let step = 8; step >= 1; step = Math.floor(step / 2)) {
     for (let i = 0; i < count; i += step) {
       if (!seen.has(i)) {
         seen.add(i);
@@ -139,7 +139,7 @@ export class ScrollSequence {
         this.draw(true); // a closer frame may have arrived
       }
     };
-    await Promise.all(Array.from({ length: 6 }, worker));
+    await Promise.all(Array.from({ length: 8 }, worker));
   }
 
   private tick = (now: number) => {
@@ -147,7 +147,7 @@ export class ScrollSequence {
     if (this.disposed) return;
     const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
     this.last = now;
-    this.current += (this.target - this.current) * (1 - Math.exp(-dt / (this.cfg.easeTau ?? 0.1)));
+    this.current += (this.target - this.current) * (1 - Math.exp(-dt / (this.cfg.easeTau ?? 0.06)));
     if (Math.abs(this.target - this.current) < 0.0003) this.current = this.target;
     this.draw(false);
     if (this.current !== this.target) this.raf = requestAnimationFrame(this.tick);

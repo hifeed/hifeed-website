@@ -61,7 +61,7 @@ const Header: React.FC = () => {
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href={`/${locale}`}
-          className="flex shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hifeed-cta rounded-lg"
+          className="flex min-h-[44px] shrink-0 items-center rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hifeed-cta"
           aria-label="HiFeed Home"
         >
           <img
@@ -121,7 +121,7 @@ const Header: React.FC = () => {
           <div
             role="group"
             aria-label={t('language') as string}
-            className="flex items-center rounded-full border border-hifeed-border bg-white/80 p-0.5 text-xs font-semibold"
+            className="flex items-center rounded-full border border-hifeed-border bg-white/90 p-0.5 text-xs font-semibold"
           >
             {(['id', 'en'] as const).map((code) => (
               <button
@@ -129,7 +129,7 @@ const Header: React.FC = () => {
                 type="button"
                 onClick={() => handleLocale(code)}
                 aria-pressed={locale === code}
-                className={`rounded-full px-2 py-1 uppercase transition-colors ${
+                className={`min-h-[36px] min-w-[38px] rounded-full px-2.5 py-1.5 uppercase transition-colors ${
                   locale === code
                     ? 'bg-hifeed-forest text-white'
                     : 'text-hifeed-muted hover:text-hifeed-ink'
@@ -146,7 +146,7 @@ const Header: React.FC = () => {
             aria-expanded={isOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hifeed-border bg-white text-hifeed-ink"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hifeed-border bg-white text-hifeed-ink"
           >
             {isOpen ? <X className="h-5 w-5" strokeWidth={1.8} /> : <Menu className="h-5 w-5" strokeWidth={1.8} />}
           </button>

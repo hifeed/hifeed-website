@@ -154,7 +154,7 @@ const Consultation: React.FC = () => {
   };
 
   const inputClass = (hasErr: boolean) =>
-    `mt-1.5 w-full rounded-xl border bg-white px-4 py-3 text-sm text-hifeed-ink placeholder:text-hifeed-muted/70 focus:outline-none focus:ring-2 ${
+    `mt-1.5 w-full rounded-xl border bg-white px-4 py-3 text-base text-hifeed-ink placeholder:text-hifeed-muted/70 focus:outline-none focus:ring-2 sm:text-sm ${
       hasErr
         ? 'border-red-600 focus:border-red-600 focus:ring-red-200'
         : 'border-hifeed-border focus:border-hifeed-cta focus:ring-hifeed-cta/20'
@@ -199,7 +199,7 @@ const Consultation: React.FC = () => {
                   setFormError('');
                   setSubmittedWaUrl(null);
                 }}
-                className={`rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+                className={`min-h-[44px] whitespace-nowrap rounded-full px-3 py-2.5 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
                   active
                     ? 'bg-hifeed-forest text-white'
                     : 'text-hifeed-muted hover:text-hifeed-ink'
@@ -434,11 +434,11 @@ const Consultation: React.FC = () => {
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-hifeed-cta px-7 py-3.5 text-sm font-semibold text-white transition-all hover:bg-hifeed-forest active:scale-[0.98] disabled:opacity-60 sm:flex-none"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-hifeed-cta px-7 py-3.5 text-sm font-semibold text-white transition-all hover:bg-hifeed-forest active:scale-[0.98] disabled:opacity-60 sm:w-auto"
                 >
                   <Send className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                   <span>
@@ -455,7 +455,7 @@ const Consultation: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent('direct_wa_click', { locale, track })}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-hifeed-forest/25 px-6 py-3.5 text-sm font-semibold text-hifeed-forest transition-colors hover:border-hifeed-forest hover:bg-hifeed-canvas"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-hifeed-forest/25 px-6 py-3.5 text-sm font-semibold text-hifeed-forest transition-colors hover:border-hifeed-forest hover:bg-hifeed-canvas sm:w-auto"
                 >
                   <MessageCircle className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                   <span>{t('directWaLabel') as string}</span>

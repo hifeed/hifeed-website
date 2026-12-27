@@ -60,13 +60,13 @@ const Simulator: React.FC = () => {
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Sliders */}
-          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-hifeed-border bg-white p-6 shadow-mineral sm:p-8 lg:col-span-7">
+          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-hifeed-border bg-white p-5 shadow-mineral sm:gap-6 sm:p-8 lg:col-span-7">
             <div>
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-3">
                 <label htmlFor="sim-herd" className="text-sm font-semibold text-hifeed-ink">
                   {t('herdLabel') as string}
                 </label>
-                <span className="font-mono text-lg font-semibold text-hifeed-cta">
+                <span className="shrink-0 whitespace-nowrap font-mono text-lg font-semibold text-hifeed-cta">
                   {result.herdSize.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}{' '}
                   <span className="font-sans text-xs font-medium text-hifeed-muted">
                     {t('herdUnit') as string}
@@ -81,16 +81,16 @@ const Simulator: React.FC = () => {
                 step={1}
                 value={Math.min(500, herdSize)}
                 onChange={(e) => setHerdSize(Number(e.target.value))}
-                className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-hifeed-border accent-hifeed-cta"
+                className="hifeed-range mt-1 w-full cursor-pointer"
               />
             </div>
 
             <div>
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-3">
                 <label htmlFor="sim-cost" className="text-sm font-semibold text-hifeed-ink">
                   {t('costLabel') as string}
                 </label>
-                <span className="font-mono text-lg font-semibold text-hifeed-cta">
+                <span className="shrink-0 whitespace-nowrap font-mono text-lg font-semibold text-hifeed-cta">
                   {formatIdr(result.dailyFeedCostIdr, locale)}
                 </span>
               </div>
@@ -102,16 +102,16 @@ const Simulator: React.FC = () => {
                 step={2500}
                 value={Math.min(100_000, dailyFeedCostIdr)}
                 onChange={(e) => setDailyFeedCostIdr(Number(e.target.value))}
-                className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-hifeed-border accent-hifeed-cta"
+                className="hifeed-range mt-1 w-full cursor-pointer"
               />
             </div>
 
             <div>
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-3">
                 <label htmlFor="sim-hours" className="text-sm font-semibold text-hifeed-ink">
                   {t('hoursLabel') as string}
                 </label>
-                <span className="font-mono text-lg font-semibold text-hifeed-cta">
+                <span className="shrink-0 whitespace-nowrap font-mono text-lg font-semibold text-hifeed-cta">
                   {result.dailyPrepHours}{' '}
                   <span className="font-sans text-xs font-medium text-hifeed-muted">
                     {t('hoursUnit') as string}
@@ -126,7 +126,7 @@ const Simulator: React.FC = () => {
                 step={0.5}
                 value={Math.min(10, dailyPrepHours)}
                 onChange={(e) => setDailyPrepHours(Number(e.target.value))}
-                className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-hifeed-border accent-hifeed-cta"
+                className="hifeed-range mt-1 w-full cursor-pointer"
               />
             </div>
 
@@ -147,12 +147,12 @@ const Simulator: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-5">
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs text-emerald-100/80">
-                    <Clock className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+                <div className="flex flex-col justify-between">
+                  <div className="flex items-start gap-1.5 text-xs leading-snug text-emerald-100/85">
+                    <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
                     <span>{t('hoursSavedLabel') as string}</span>
                   </div>
-                  <p className="mt-1 font-mono text-2xl font-semibold text-white">
+                  <p className="mt-2 whitespace-nowrap font-mono text-2xl font-semibold text-white">
                     {result.monthlyHoursSaved}{' '}
                     <span className="font-sans text-xs font-normal text-emerald-100/80">
                       {t('hoursUnitShort') as string}
@@ -160,12 +160,12 @@ const Simulator: React.FC = () => {
                   </p>
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs text-emerald-100/80">
-                    <Package className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+                <div className="flex flex-col justify-between">
+                  <div className="flex items-start gap-1.5 text-xs leading-snug text-emerald-100/85">
+                    <Package className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
                     <span>{t('sacksLabel') as string}</span>
                   </div>
-                  <p className="mt-1 font-mono text-2xl font-semibold text-white">
+                  <p className="mt-2 whitespace-nowrap font-mono text-2xl font-semibold text-white">
                     {result.monthlySacks50kg.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}{' '}
                     <span className="font-sans text-xs font-normal text-emerald-100/80">
                       {t('sacksUnit') as string}

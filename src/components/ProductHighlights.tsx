@@ -106,62 +106,62 @@ const ProductHighlights: React.FC = () => {
               height={956}
               loading="lazy"
               decoding="async"
-              className="h-full w-full select-none object-contain"
+              className="h-full w-full scale-[0.82] select-none object-contain sm:scale-100"
             />
 
             {/* 1. Top-left callout */}
             {cReady && (
               <>
-                <div className="absolute left-[4%] top-[7%] sm:left-[6%] sm:top-[8%]">
-                  <span className="block font-display text-xs font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
+                <div className="absolute left-[2%] top-[4%] sm:left-[6%] sm:top-[8%]">
+                  <span className="block font-display text-[11px] font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
                     {cReady.line1}
                     <br />
                     <span className="font-medium text-hifeed-cta">{cReady.line2}</span>
                   </span>
                 </div>
-                <CurvedArrowTopLeft className="pointer-events-none absolute left-[24%] top-[14%] w-[16%] text-hifeed-cta/85" />
+                <CurvedArrowTopLeft className="pointer-events-none absolute left-[25%] top-[14%] w-[15%] text-hifeed-cta/85 sm:left-[24%] sm:w-[16%]" />
               </>
             )}
 
             {/* 2. Top-right callout */}
             {cCost && (
               <>
-                <div className="absolute right-[4%] top-[10%] text-right sm:right-[6%] sm:top-[11%]">
-                  <span className="block font-display text-xs font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
+                <div className="absolute right-[2%] top-[5%] text-right sm:right-[6%] sm:top-[11%]">
+                  <span className="block font-display text-[11px] font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
                     {cCost.line1}
                     <br />
                     <span className="font-medium text-hifeed-cta">{cCost.line2}</span>
                   </span>
                 </div>
-                <CurvedArrowTopRight className="pointer-events-none absolute right-[25%] top-[18%] w-[16%] text-hifeed-cta/85" />
+                <CurvedArrowTopRight className="pointer-events-none absolute right-[23%] top-[18%] w-[15%] text-hifeed-cta/85 sm:right-[25%] sm:w-[16%]" />
               </>
             )}
 
             {/* 3. Mid-right callout */}
             {cMethane && (
               <>
-                <div className="absolute right-[2%] top-[44%] text-right sm:right-[4%] sm:top-[45%]">
-                  <span className="block font-display text-xs font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
+                <div className="absolute right-[1%] top-[42%] text-right sm:right-[4%] sm:top-[45%]">
+                  <span className="block font-display text-[11px] font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
                     {cMethane.line1}
                     <br />
                     <span className="font-medium text-hifeed-cta">{cMethane.line2}</span>
                   </span>
                 </div>
-                <CurvedArrowMidRight className="pointer-events-none absolute right-[22%] top-[47%] w-[16%] text-hifeed-cta/85" />
+                <CurvedArrowMidRight className="pointer-events-none absolute right-[23%] top-[46%] w-[14%] text-hifeed-cta/85 sm:right-[22%] sm:top-[47%] sm:w-[16%]" />
               </>
             )}
 
             {/* 4. Bottom-left callout */}
             {cTaste && (
               <>
-                <div className="absolute bottom-[10%] left-[4%] sm:bottom-[12%] sm:left-[6%]">
-                  <span className="block font-display text-xs font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
+                <div className="absolute bottom-[6%] left-[2%] sm:bottom-[12%] sm:left-[6%]">
+                  <span className="block font-display text-[11px] font-bold leading-tight text-hifeed-forest sm:text-sm md:text-base">
                     {cTaste.line1}
                     <br />
                     <span className="font-medium text-hifeed-cta">{cTaste.line2}</span>
                   </span>
                 </div>
-                <CurvedArrowBottomLeft className="pointer-events-none absolute bottom-[16%] left-[25%] w-[16%] text-hifeed-cta/85" />
+                <CurvedArrowBottomLeft className="pointer-events-none absolute bottom-[14%] left-[25%] w-[15%] text-hifeed-cta/85 sm:bottom-[16%] sm:w-[16%]" />
               </>
             )}
           </div>

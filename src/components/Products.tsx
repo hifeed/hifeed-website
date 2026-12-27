@@ -35,7 +35,7 @@ const Products: React.FC = () => {
     <section
       id="products"
       aria-labelledby="products-heading"
-      className="bg-white py-16 sm:py-20 lg:py-24"
+      className="bg-white py-12 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -45,20 +45,20 @@ const Products: React.FC = () => {
           >
             {t('title') as string}
           </h2>
-          <p className="mt-3 text-base text-hifeed-muted sm:text-lg">
+          <p className="mt-2.5 text-base text-hifeed-muted sm:text-lg">
             {t('subtitle') as string}
           </p>
         </div>
 
         {/* 3 towering frameless product packshots on pure white, GutJoy/HiMilk style */}
-        <div className="mt-10 grid grid-cols-1 items-end gap-12 md:grid-cols-3 md:gap-8 lg:mt-12">
+        <div className="mt-8 grid grid-cols-1 items-end gap-10 md:grid-cols-3 md:gap-8 lg:mt-12">
           {catalog.map((product) => (
             <article
               key={product.id}
               id={`product-${product.id}`}
               className="group flex flex-col items-center text-center"
             >
-              <div className="flex h-72 w-full items-end justify-center sm:h-80 lg:h-[360px]">
+              <div className="flex h-64 w-full items-end justify-center sm:h-80 lg:h-[360px]">
                 <img
                   src={PRODUCT_IMAGES[product.id] ?? '/images/prod-complete-pellet.webp'}
                   alt={product.imageAlt}

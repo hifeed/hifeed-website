@@ -12,9 +12,9 @@ const Footer: React.FC = () => {
   const settings = useSiteSettings();
 
   return (
-    <footer className="border-t border-hifeed-border bg-white py-12 text-hifeed-ink">
+    <footer className="border-t border-hifeed-border bg-white py-10 text-hifeed-ink sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-5">
             <img
               src={logo}
@@ -24,10 +24,10 @@ const Footer: React.FC = () => {
               loading="lazy"
               className="h-8 w-auto object-contain"
             />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-hifeed-muted">
+            <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-hifeed-muted">
               {t('about') as string}
             </p>
-            <div className="mt-5 space-y-2 text-xs text-hifeed-muted">
+            <div className="mt-4 space-y-1.5 text-xs text-hifeed-muted">
               <p className="font-semibold text-hifeed-ink">{t('company') as string}</p>
               <p className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-hifeed-cta" strokeWidth={1.8} />
@@ -35,66 +35,71 @@ const Footer: React.FC = () => {
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 shrink-0 text-hifeed-cta" strokeWidth={1.8} />
-                <a href={`mailto:${settings.contactEmail}`} className="hover:text-hifeed-cta">
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta"
+                >
                   {settings.contactEmail}
                 </a>
               </p>
             </div>
           </div>
 
-          <div className="md:col-span-3 md:col-start-7">
-            <h3 className="font-display text-sm font-bold text-hifeed-ink">
-              {t('productsMenu') as string}
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-hifeed-muted">
-              <li>
-                <a href="#product-complete_pellet" className="hover:text-hifeed-cta">
-                  {t('completePellet') as string}
-                </a>
-              </li>
-              <li>
-                <a href="#product-green_concentrate" className="hover:text-hifeed-cta">
-                  {t('greenConcentrate') as string}
-                </a>
-              </li>
-              <li>
-                <a href="#product-silage" className="hover:text-hifeed-cta">
-                  {t('silage') as string}
-                </a>
-              </li>
-              <li>
-                <a href="#simulator" className="hover:text-hifeed-cta">
-                  {t('calculator') as string}
-                </a>
-              </li>
-            </ul>
-          </div>
+          <div className="grid grid-cols-2 gap-6 md:col-span-6 md:col-start-7">
+            <div>
+              <h3 className="font-display text-sm font-bold text-hifeed-ink">
+                {t('productsMenu') as string}
+              </h3>
+              <ul className="mt-2 space-y-0.5 text-sm text-hifeed-muted">
+                <li>
+                  <a href="#product-complete_pellet" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {t('completePellet') as string}
+                  </a>
+                </li>
+                <li>
+                  <a href="#product-green_concentrate" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {t('greenConcentrate') as string}
+                  </a>
+                </li>
+                <li>
+                  <a href="#product-silage" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {t('silage') as string}
+                  </a>
+                </li>
+                <li>
+                  <a href="#simulator" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {t('calculator') as string}
+                  </a>
+                </li>
+              </ul>
+            </div>
 
-          <div className="md:col-span-3">
-            <h3 className="font-display text-sm font-bold text-hifeed-ink">
-              {t('supportMenu') as string}
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-hifeed-muted">
-              <li>
-                <Link href={`/${locale}/privacy`} className="hover:text-hifeed-cta">
-                  {t('privacyPolicy') as string}
-                </Link>
-              </li>
-              <li>
-                <Link href={`/${locale}/terms`} className="hover:text-hifeed-cta">
-                  {t('termsOfService') as string}
-                </Link>
-              </li>
-              <li>
-                <a href="#consultation" className="hover:text-hifeed-cta">
-                  {t('contact') as string}
-                </a>
-              </li>
-            </ul>
+            <div>
+              <h3 className="font-display text-sm font-bold text-hifeed-ink">
+                {t('supportMenu') as string}
+              </h3>
+              <ul className="mt-2 space-y-0.5 text-sm text-hifeed-muted">
+                <li>
+                  <Link href={`/${locale}/privacy`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {t('privacyPolicy') as string}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/terms`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {t('termsOfService') as string}
+                  </Link>
+                </li>
+                <li>
+                  <a href="#consultation" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {t('contact') as string}
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-hifeed-border/70 pt-6 text-xs text-hifeed-muted sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-hifeed-border/70 pt-5 text-xs text-hifeed-muted sm:flex-row">
           <p>
             &copy; {new Date().getFullYear()} HiFeed. {t('copyright') as string}
           </p>
@@ -104,7 +109,7 @@ const Footer: React.FC = () => {
                 href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-hifeed-cta"
+                className="inline-flex min-h-[40px] items-center px-1 hover:text-hifeed-cta"
               >
                 Instagram
               </a>
@@ -114,7 +119,7 @@ const Footer: React.FC = () => {
                 href={settings.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-hifeed-cta"
+                className="inline-flex min-h-[40px] items-center px-1 hover:text-hifeed-cta"
               >
                 LinkedIn
               </a>

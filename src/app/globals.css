@@ -31,43 +31,64 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Accessible custom range slider styling */
-input[type='range'].hifeed-slider {
+/* Accessible 44px mobile touch-target range slider with sleek 8px visual track */
+input[type='range'].hifeed-range {
   -webkit-appearance: none;
   appearance: none;
+  height: 44px;
+  background: linear-gradient(
+    to bottom,
+    transparent 18px,
+    #D8E3DD 18px,
+    #D8E3DD 26px,
+    transparent 26px
+  );
+  border-radius: 9999px;
+  outline: none;
+  touch-action: pan-y;
+}
+
+input[type='range'].hifeed-range::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 9999px;
   background: #D8E3DD;
-  outline: none;
 }
 
-input[type='range'].hifeed-slider::-webkit-slider-thumb {
+input[type='range'].hifeed-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
   border-radius: 9999px;
   background: #007A5A;
   border: 3px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(6, 59, 45, 0.25);
+  box-shadow: 0 2px 10px rgba(6, 59, 45, 0.28);
   cursor: pointer;
   transition: transform 150ms ease;
 }
 
-input[type='range'].hifeed-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.08);
+input[type='range'].hifeed-range::-webkit-slider-thumb:hover,
+input[type='range'].hifeed-range::-webkit-slider-thumb:active {
+  transform: scale(1.1);
 }
 
-input[type='range'].hifeed-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px #00AB7E, 0 2px 8px rgba(6, 59, 45, 0.25);
+input[type='range'].hifeed-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px #00AB7E, 0 2px 10px rgba(6, 59, 45, 0.28);
 }
 
-input[type='range'].hifeed-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+input[type='range'].hifeed-range::-moz-range-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: #D8E3DD;
+}
+
+input[type='range'].hifeed-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
   border-radius: 9999px;
   background: #007A5A;
   border: 3px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(6, 59, 45, 0.25);
+  box-shadow: 0 2px 10px rgba(6, 59, 45, 0.28);
   cursor: pointer;
 }
