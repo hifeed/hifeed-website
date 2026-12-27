@@ -4,9 +4,10 @@ import { delocalize, mergeContent } from './lib/localized';
 import { LANDING_PAGE_ID, SITE_SETTINGS_ID, CARBON_ACCOUNTING_ID, SANITY_CACHE_TAG } from './env';
 import { carbonFromSanity } from './lib/carbonMapping';
 import { DEFAULT_SETTINGS, type SiteSettings } from './siteDefaults';
+import { DEFAULT_CARBON_DATA, type CarbonDataset } from '../lib/mrv/carbon';
+import { LOCALIZED_KEYWORDS } from '../lib/seo';
 
 export type { SiteSettings };
-import { DEFAULT_CARBON_DATA, type CarbonDataset } from '../lib/mrv/carbon';
 
 export interface SiteMedia {
   logo: string;
@@ -31,28 +32,18 @@ export interface SiteContent {
   source: 'sanity' | 'static';
 }
 
-// Nilai bawaan = konten website sebelum CMS.
 export const DEFAULT_MEDIA: SiteMedia = {
   logo: '/hifeed_logo.png',
-  heroVideoUrl: 'https://drive.google.com/file/d/1nmRfmHQs2cvrIq-Kak-FEblI8zZc8JC1/preview',
-  palatabilityImage: { src: '/cettle-feed-pellets.jpg', alt: 'HiFeed Pellets' },
-  palatabilityVideoUrl: 'https://drive.google.com/file/d/1xTamyiCaRIt4kcBqMCc24GgtJQfx4MFO/preview',
-  storyImages: [1, 2, 3, 4].map((i) => ({ src: `/stories_${i}.webp`, alt: `Story ${i}` })),
+  heroVideoUrl: '',
+  palatabilityImage: { src: '/cettle-feed-pellets.jpg', alt: 'HiFeed Complete Feed Pellets KOPT 1-1' },
+  palatabilityVideoUrl: '/videos/palatability.mp4',
+  storyImages: [1, 2, 3, 4].map((i) => ({ src: `/stories_${i}.webp`, alt: `HiFeed farmer field story ${i}` })),
   partnersImage: '/partner.png',
 };
 
-export const DEFAULT_KEYWORDS = [
-  'HiFeed',
-  'cattle feed',
-  'complete feed pellets',
-  'sustainable farming',
-  'carbon negative feed',
-  'net-zero agriculture',
-  'pakan sapi',
-  'peternakan berkelanjutan',
-];
+export const DEFAULT_KEYWORDS = LOCALIZED_KEYWORDS.en;
 
-const DEFAULT_OG_IMAGE = { url: '/hifeed-cettle.jpg', width: 1200, height: 630 };
+const DEFAULT_OG_IMAGE = { url: '/images/og-hifeed.jpg', width: 1200, height: 630 };
 
 type LandingPageDoc = Record<string, unknown> & {
   ogImage?: ImageWithAlt;
@@ -84,7 +75,7 @@ function staticContent(locale: Locale): SiteContent {
     dictionary: dictionaries[locale],
     media: DEFAULT_MEDIA,
     settings: DEFAULT_SETTINGS,
-    seo: { ogImage: DEFAULT_OG_IMAGE, keywords: DEFAULT_KEYWORDS, noIndex: false },
+    seo: { ogImage: DEFAULT_OG_IMAGE, keywords: LOCALIZED_KEYWORDS[locale], noIndex: false },
     source: 'static',
   };
 }
@@ -112,10 +103,15 @@ export async function getSiteContent(locale: Locale): Promise<SiteContent> {
   const altOr = (image: ImageWithAlt | undefined, fallback: string) => image?.alt || fallback;
 
   const storyImages = (doc.storyImages ?? [])
-    .map((image, i) => ({ src: imageUrl(image, 720), alt: altOr(image, `Story ${i + 1}`) }))
+    .map((image, i) => ({ src: imageUrl(image, 720), alt: altOr(image, `HiFeed farmer field story ${i + 1}`) }))
     .filter((image): image is { src: string; alt: string } => !!image.src);
 
   const ogUrl = imageUrl(doc.ogImage, 1200, 630);
+  // Ignore broken legacy Google Drive preview links in CMS if present; prefer self-hosted MP4/direct video
+  const cmsPalatabilityVideo =
+    doc.palatabilityVideoUrl && !doc.palatabilityVideoUrl.includes('drive.google.com')
+      ? doc.palatabilityVideoUrl
+      : DEFAULT_MEDIA.palatabilityVideoUrl;
 
   return {
     dictionary,
@@ -126,7 +122,7 @@ export async function getSiteContent(locale: Locale): Promise<SiteContent> {
         src: imageUrl(doc.palatabilityImage, 1600) ?? DEFAULT_MEDIA.palatabilityImage.src,
         alt: altOr(doc.palatabilityImage, DEFAULT_MEDIA.palatabilityImage.alt),
       },
-      palatabilityVideoUrl: doc.palatabilityVideoUrl || DEFAULT_MEDIA.palatabilityVideoUrl,
+      palatabilityVideoUrl: cmsPalatabilityVideo,
       storyImages: storyImages.length > 0 ? storyImages : DEFAULT_MEDIA.storyImages,
       partnersImage: imageUrl(doc.partnersImage, 1200) ?? DEFAULT_MEDIA.partnersImage,
     },
@@ -135,7 +131,7 @@ export async function getSiteContent(locale: Locale): Promise<SiteContent> {
       ogImage: ogUrl
         ? { url: ogUrl, width: 1200, height: 630, alt: doc.ogImage?.alt }
         : DEFAULT_OG_IMAGE,
-      keywords: doc.keywords?.length ? doc.keywords : DEFAULT_KEYWORDS,
+      keywords: doc.keywords?.length ? doc.keywords : LOCALIZED_KEYWORDS[locale],
       noIndex: doc.noIndex === true,
     },
     source: 'sanity',
@@ -156,7 +152,6 @@ export async function getAffiliateUrl(slug: string): Promise<string | null> {
   }
 }
 
-/** Data MRV: dokumen "Carbon accounting" digabung di atas data workbook. */
 export async function getCarbonData(): Promise<CarbonDataset> {
   if (!client) return DEFAULT_CARBON_DATA;
   try {

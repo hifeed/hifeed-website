@@ -2,93 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Reset body styling to match original */
-body {
-  background: #ffffff;
-  color: #1f2937;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F4F7F5;
+    color: #0F1F1A;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: #F4F7F5;
+    color: #0F1F1A;
+    font-family: var(--font-body), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+  }
 }
 
-/* Custom animations and styles from design-clean-hifeed-animated */
-.float-animation {
-  animation: float 3s ease-in-out infinite;
-}
-.float-delayed {
-  animation: float 3s ease-in-out infinite;
-  animation-delay: 1.5s;
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.bounce-gentle {
-  animation: bounceGentle 2s ease-in-out infinite;
-}
-@keyframes bounceGentle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-.rotate-slow {
-  animation: rotateSlow 20s linear infinite;
-}
-@keyframes rotateSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+/* Accessible custom range slider styling */
+input[type='range'].hifeed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: #D8E3DD;
+  outline: none;
 }
 
-.wiggle {
-  animation: wiggle 1s ease-in-out infinite;
-}
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(1deg); }
-  75% { transform: rotate(-1deg); }
-}
-
-.pulse-scale {
-  animation: pulseScale 2s ease-in-out infinite;
-}
-@keyframes pulseScale {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+input[type='range'].hifeed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #007A5A;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(6, 59, 45, 0.25);
+  cursor: pointer;
+  transition: transform 150ms ease;
 }
 
-.fade-in-up, .slide-in-left, .slide-in-right {
-  opacity: 0;
-  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+input[type='range'].hifeed-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
 }
 
-.fade-in-up {
-  transform: translateY(30px);
+input[type='range'].hifeed-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px #00AB7E, 0 2px 8px rgba(6, 59, 45, 0.25);
 }
 
-.slide-in-left {
-  transform: translateX(-50px);
-}
-
-.slide-in-right {
-  transform: translateX(50px);
-}
-
-.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-.shake {
-  animation: shake 0.5s ease-in-out;
-}
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
-.scale-hover {
-  transition: transform 0.2s ease-in-out;
-}
-.scale-hover:hover {
-  transform: scale(1.05);
+input[type='range'].hifeed-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #007A5A;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(6, 59, 45, 0.25);
+  cursor: pointer;
 }

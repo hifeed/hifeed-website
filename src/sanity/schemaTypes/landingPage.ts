@@ -2,28 +2,28 @@ import { defineField, defineType, type FieldDefinition } from 'sanity';
 import { dictionaries } from '../../i18n/dictionaries';
 import { arrayItemTypeName, localizedTypeFor } from '../lib/localized';
 
-// Field konten dibuat dari struktur dictionaries.en, sehingga setiap key yang dibaca komponen
-// lewat t('section.key') punya field yang sama persis di Studio.
-
 const SECTIONS: Record<string, { title: string; description?: string }> = {
   meta: { title: 'SEO', description: 'Judul & deskripsi halaman untuk Google dan media sosial.' },
   nav: { title: 'Navigation' },
-  hero: { title: 'Hero' },
+  hero: { title: 'Hero & 3D Formula' },
   challenges: { title: 'Challenges' },
-  solution: { title: 'Solution' },
+  solution: { title: 'Solution & Methane Science' },
   benefits: { title: 'Benefits' },
   palatability: { title: 'Palatability' },
-  impact: { title: 'Impact' },
+  impact: { title: 'Impact & MRV' },
+  simulator: { title: 'ROI & Carbon Simulator' },
   stories: { title: 'Stories' },
-  consultation: { title: 'Consultation form' },
+  faq: { title: 'FAQ' },
+  consultation: { title: 'Consultation & Collaboration' },
   footer: { title: 'Footer' },
+  legal: { title: 'Legal Pages' },
 };
 
 const FIELD_HELP: Record<string, string> = {
-  'meta.title': 'Ideal 50–60 karakter.',
-  'meta.description': 'Ideal 120–160 karakter.',
+  'meta.title': 'Ideal 50-60 karakter.',
+  'meta.description': 'Ideal 120-160 karakter.',
   'hero.title': 'Pertahankan placeholder {highlight}; diganti dengan teks "Highlight" berwarna hijau.',
-  'benefits.items.emoji': 'Satu emoji.',
+  'benefits.items.emoji': 'Nama ikon Lucide (mis. clock, sparkles, trending-down, truck, activity, shield-check).',
 };
 
 function titleFromKey(key: string): string {
@@ -50,14 +50,18 @@ function fieldsFromShape(shape: Record<string, unknown>, path: string): FieldDef
             name: arrayItemTypeName(key),
             fields: fieldsFromShape(item, fieldPath),
             preview: {
-              // Item benefit punya emoji/title; item statistik punya value/label.
               select: {
-                title: 'title.en', subtitle: 'title.id', emoji: 'emoji.en',
-                value: 'value.en', label: 'label.en', labelId: 'label.id',
+                title: 'title.en',
+                subtitle: 'title.id',
+                question: 'question.en',
+                questionId: 'question.id',
+                value: 'value.en',
+                label: 'label.en',
+                labelId: 'label.id',
               },
               prepare: (s: Record<string, string | undefined>) => ({
-                title: [s.emoji ?? s.value, s.title ?? s.label].filter(Boolean).join(' '),
-                subtitle: s.subtitle ?? s.labelId,
+                title: [s.value, s.title ?? s.question ?? s.label].filter(Boolean).join(' '),
+                subtitle: s.subtitle ?? s.questionId ?? s.labelId,
               }),
             },
           },
@@ -107,7 +111,7 @@ export const landingPage = defineType({
         fields: fieldsFromShape(value, key),
       }),
     ),
-    imageWithAlt('ogImage', 'Social share image (OG)', 'Gambar saat link dibagikan. Ukuran ideal 1200 × 630 px.'),
+    imageWithAlt('ogImage', 'Social share image (OG)', 'Gambar saat link dibagikan. Ukuran ideal 1200 x 630 px.'),
     defineField({
       name: 'keywords',
       title: 'SEO keywords',
@@ -119,9 +123,9 @@ export const landingPage = defineType({
     defineField({ name: 'noIndex', title: 'Hide from search engines (noindex)', type: 'boolean', initialValue: false, group: 'meta' }),
 
     imageWithAlt('logo', 'Logo'),
-    defineField({ name: 'heroVideoUrl', title: 'Hero video URL', type: 'url', description: 'URL embed video (mis. Google Drive …/preview atau YouTube embed).' }),
+    defineField({ name: 'heroVideoUrl', title: 'Hero video URL (optional)', type: 'url' }),
     imageWithAlt('palatabilityImage', 'Palatability image'),
-    defineField({ name: 'palatabilityVideoUrl', title: 'Palatability video URL', type: 'url' }),
+    defineField({ name: 'palatabilityVideoUrl', title: 'Palatability direct MP4 video URL', type: 'url' }),
     defineField({
       name: 'storyImages',
       title: 'Story images',
@@ -132,7 +136,6 @@ export const landingPage = defineType({
     }),
     imageWithAlt('partnersImage', 'Partners logo strip'),
   ].map((field) => {
-    // Field media & SEO tambahan masuk ke grup yang sesuai.
     if (['ogImage', 'keywords', 'noIndex'].includes(field.name)) return { ...field, group: 'meta' };
     if (!(field.name in shape)) return { ...field, group: 'media' };
     return field;

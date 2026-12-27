@@ -1,59 +1,84 @@
-"use client";
+'use client';
 
 import React from 'react';
-import { useMedia, useTranslations } from "../i18n/LocaleProvider";
+import { useMedia, useTranslations } from '../i18n/LocaleProvider';
 
 const Stories: React.FC = () => {
-    const t = useTranslations('stories');
-    const { storyImages } = useMedia();
-    return (
-        <section id="stories" className="py-20 bg-hifeed-gray">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-16 fade-in-up">
-                    <div className="bg-hifeed-accent/10 inline-block px-4 py-2 rounded-full text-hifeed-accent font-semibold mb-6 wiggle">
-                        🗣️ {t('badge') as string}
-                    </div>
-                    <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-gray-900">{t('titleA') as string} <span className="text-hifeed-green">{t('titleB') as string}</span></h2>
-                    <p className="text-lg text-gray-600 max-w-2xl mx-auto">{t('subtitle') as string}</p>
+  const t = useTranslations('stories');
+  const { storyImages } = useMedia();
+
+  return (
+    <section id="stories" aria-labelledby="stories-heading" className="bg-white py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <h2
+            id="stories-heading"
+            className="font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl lg:text-5xl"
+          >
+            {t('titleA') as string}{' '}
+            <span className="text-hifeed-cta">{t('titleB') as string}</span>
+          </h2>
+          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-hifeed-muted sm:text-lg">
+            {t('subtitle') as string}
+          </p>
+        </div>
+
+        <div className="mt-12 overflow-hidden rounded-2xl border border-hifeed-border bg-hifeed-canvas shadow-mineral">
+          <div className="grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:p-10">
+            <div className="lg:col-span-5">
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full bg-hifeed-mint-soft px-3 py-1 font-mono text-xs font-semibold text-hifeed-pine">
+                  {t('resultBadge1') as string}
+                </span>
+                <span className="rounded-full bg-hifeed-mint-soft px-3 py-1 font-mono text-xs font-semibold text-hifeed-pine">
+                  {t('resultBadge2') as string}
+                </span>
+              </div>
+
+              <blockquote className="mt-5 font-display text-xl font-semibold leading-snug text-hifeed-ink sm:text-2xl">
+                &ldquo;{t('quote') as string}&rdquo;
+              </blockquote>
+
+              <div className="mt-6 flex items-center gap-4">
+                <img
+                  src="/images/pak-karim-avatar.webp"
+                  alt={t('farmerName') as string}
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  className="h-14 w-14 rounded-2xl border border-hifeed-border object-cover"
+                />
+                <div>
+                  <div className="font-display text-lg font-bold text-hifeed-ink">
+                    {t('farmerName') as string}
+                  </div>
+                  <div className="text-sm text-hifeed-muted">{t('farmerDesc') as string}</div>
                 </div>
-                <div className="bg-white rounded-2xl overflow-hidden shadow-xl scale-hover">
-                    <div className="flex flex-col">
-                        <div className="bg-hifeed-light p-4 flex items-center justify-center w-full">
-                            <div className="grid grid-cols-4 gap-4 w-full max-w-5xl">
-                                {storyImages.map((image, i) => (
-                                    <div key={`${i}-${image.src}`} className="rounded-2xl shadow-lg bg-white flex items-center justify-center aspect-[9/16] overflow-hidden">
-                                        <img
-                                            src={image.src}
-                                            alt={image.alt}
-                                            className="w-full h-full object-cover"
-                                            style={{ aspectRatio: '9/16' }}
-                                        />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="p-8 lg:p-12 slide-in-left">
-                            <div className="text-hifeed-accent text-6xl mb-6 leading-none opacity-50">&ldquo;</div>
-                            <p className="text-xl text-gray-700 mb-6 italic leading-relaxed">{t('quote') as string}</p>
-                            <div className="flex items-center space-x-4">
-                                {/* Avatar changed to cowboy emoji */}
-                                <div className="bg-hifeed-green rounded-2xl w-16 h-16 flex items-center justify-center text-white text-3xl bounce-gentle">
-                                    <span role="img" aria-label="cowboy">🤠</span>
-                                </div>
-                                <div>
-                                    <h4 className="text-2xl font-bold text-gray-900 mb-1">{t('farmerName') as string}</h4>
-                                    <p className="text-gray-600 mb-2">{t('farmerDesc') as string}</p>
-                                    <div className="flex text-yellow-400 text-lg">
-                                        <span>⭐️⭐️⭐️⭐️⭐️</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+              </div>
             </div>
-        </section>
-    );
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
+              {storyImages.map((image, i) => (
+                <div
+                  key={`${i}-${image.src}`}
+                  className="aspect-[9/16] overflow-hidden rounded-xl border border-hifeed-border bg-white"
+                >
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    width={360}
+                    height={640}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default Stories;

@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { defaultLocale, isLocale, LOCALE_COOKIE } from './i18n/config';
 import type { Locale } from './i18n/dictionaries';
 
-// Urutan deteksi: pilihan user (cookie) → negara (header Vercel) → Accept-Language → default.
-function detectLocale(request: NextRequest): Locale {
+// Detection order: explicit user choice (cookie) -> Vercel IP country -> Accept-Language -> default (en).
+// No bot cloaking: crawlers get deterministic routing and discover both /en and /id via hreflang & sitemap.xml.
+export function detectLocale(request: NextRequest): Locale {
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;
   if (isLocale(saved)) return saved;
 
@@ -23,12 +24,11 @@ export function middleware(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = `/${detectLocale(request)}${pathname === '/' ? '' : pathname}`;
-  // 307: tujuan redirect bergantung pada pengunjung, jangan di-cache sebagai permanen.
-  return NextResponse.redirect(url, 307);
+  const response = NextResponse.redirect(url, 307);
+  response.headers.set('Vary', 'Accept-Language, Cookie');
+  return response;
 }
 
 export const config = {
-  // Lewati API, aset Next, dashboard MRV, Sanity Studio, redirect afiliasi, dan semua file
-  // ber-ekstensi (sitemap.xml, robots.txt, manifest, gambar di /public).
   matcher: ['/((?!api|_next|_vercel|mrv|studio|affiliate|.*\\..*).*)'],
 };

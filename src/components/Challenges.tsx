@@ -1,108 +1,69 @@
-"use client";
+'use client';
 
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Wallet, Clock, CloudOff, Wind } from 'lucide-react';
 import { useTranslations } from '../i18n/LocaleProvider';
 
-const challengesData = [
-    {
-        emoji: '💰',
-        titleKey: 'card1Title',
-        descKey: 'card1Desc',
-        color: 'red',
-        delay: '0s'
-    },
-    {
-        emoji: '⚡',
-        titleKey: 'card2Title',
-        descKey: 'card2Desc',
-        color: 'orange',
-        delay: '0.2s'
-    },
-    {
-        emoji: '📦',
-        titleKey: 'card3Title',
-        descKey: 'card3Desc',
-        color: 'yellow',
-        delay: '0.4s'
-    },
-    {
-        emoji: '🌍',
-        titleKey: 'card4Title',
-        descKey: 'card4Desc',
-        color: 'purple',
-        delay: '0.6s'
-    }
-];
-
-const ChallengeCard: React.FC<{ emoji: string; title: string; description: string; color: string; delay: string; }> = ({ emoji, title, description, color, delay }) => {
-    // Map colors to ensure Tailwind classes are included in build
-    const colorClasses = {
-        red: {
-            border: 'border-red-200',
-            bg: 'bg-red-100',
-            text: 'text-red-500'
-        },
-        orange: {
-            border: 'border-orange-200',
-            bg: 'bg-orange-100',
-            text: 'text-orange-500'
-        },
-        yellow: {
-            border: 'border-yellow-200',
-            bg: 'bg-yellow-100',
-            text: 'text-yellow-500'
-        },
-        purple: {
-            border: 'border-purple-200',
-            bg: 'bg-purple-100',
-            text: 'text-purple-500'
-        }
-    };
-
-    const currentColor = colorClasses[color as keyof typeof colorClasses] || colorClasses.red;
-
-    return (
-        <div className={`bg-white border-2 ${currentColor.border} rounded-2xl p-8 scale-hover fade-in-up`} style={{ transitionDelay: delay }}>
-            <div className="flex items-start space-x-4">
-                <div className={`${currentColor.bg} rounded-xl p-3 bounce-gentle`}>
-                    <div className={`${currentColor.text} text-3xl`}>{emoji}</div>
-                </div>
-                <div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3">{title}</h3>
-                    <p className="text-gray-600 leading-relaxed">{description}</p>
-                </div>
-            </div>
-        </div>
-    );
-};
+const CHALLENGE_META = [
+  { key: '1', metric: '60-70%', Icon: Wallet },
+  { key: '2', metric: '4-6 h', Icon: Clock },
+  { key: '3', metric: '20-30%', Icon: CloudOff },
+  { key: '4', metric: '1.01 t', Icon: Wind },
+] as const;
 
 const Challenges: React.FC = () => {
-    const t = useTranslations('challenges');
-    return (
-        <section id="challenges" className="py-20 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-16 fade-in-up">
-                    <div className="bg-red-100 inline-block px-4 py-2 rounded-full text-red-600 font-semibold mb-6 wiggle">
-                        ⚠️ {String(t('badge') ?? 'Industry Challenges')}
-                    </div>
-                    <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-gray-900">{String(t('titleA') ?? 'Breaking Through')} <span className="text-hifeed-green">{String(t('titleB') ?? 'Barriers')}</span></h2>
-                    <p className="text-lg text-gray-600 max-w-2xl mx-auto">{String(t('subtitle') ?? 'Understand the biggest hurdles in modern cattle farming')}</p>
+  const t = useTranslations('challenges');
+  const reduce = useReducedMotion();
+
+  return (
+    <section id="challenges" aria-labelledby="challenges-heading" className="bg-hifeed-canvas py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <h2
+            id="challenges-heading"
+            className="font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl lg:text-5xl"
+          >
+            {t('titleA') as string}{' '}
+            <span className="text-hifeed-cta">{t('titleB') as string}</span>
+          </h2>
+          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-hifeed-muted sm:text-lg">
+            {t('subtitle') as string}
+          </p>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {CHALLENGE_META.map(({ key, metric, Icon }, index) => (
+            <motion.article
+              key={key}
+              initial={reduce ? false : { opacity: 0.85, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
+              transition={{ duration: 0.4, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col justify-between rounded-2xl border border-hifeed-border bg-white p-6 shadow-mineral sm:p-8"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-hifeed-mint-soft text-hifeed-pine">
+                  <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 lg:grid-rows-2 gap-8">
-                    {challengesData.map((challenge, index) => (
-                        <ChallengeCard
-                            key={index}
-                            emoji={challenge.emoji}
-                            title={String(t(challenge.titleKey))}
-                            description={String(t(challenge.descKey))}
-                            color={challenge.color}
-                            delay={challenge.delay}
-                        />
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
+                <span className="font-mono text-2xl font-semibold tabular-nums text-hifeed-pine sm:text-3xl">
+                  {metric}
+                </span>
+              </div>
+              <div className="mt-6">
+                <h3 className="font-display text-xl font-bold text-hifeed-ink">
+                  {t(`card${key}Title`) as string}
+                </h3>
+                <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-hifeed-muted sm:text-base">
+                  {t(`card${key}Desc`) as string}
+                </p>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default Challenges;

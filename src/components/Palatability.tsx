@@ -1,39 +1,118 @@
-"use client";
+'use client';
 
-import React from 'react';
-import { useMedia, useTranslations } from "../i18n/LocaleProvider";
-import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
+import { Play, Pause } from 'lucide-react';
+import { useMedia, useTranslations } from '../i18n/LocaleProvider';
 
 const Palatability: React.FC = () => {
   const t = useTranslations('palatability');
   const media = useMedia();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+
+  const videoSrc =
+    media.palatabilityVideoUrl && !media.palatabilityVideoUrl.includes('drive.google.com')
+      ? media.palatabilityVideoUrl
+      : '/videos/palatability.mp4';
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          vid.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+        } else {
+          vid.pause();
+          setPlaying(false);
+        }
+      },
+      { threshold: 0.35 },
+    );
+    obs.observe(vid);
+    return () => obs.disconnect();
+  }, []);
+
+  const togglePlay = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().then(() => setPlaying(true)).catch(() => {});
+    } else {
+      vid.pause();
+      setPlaying(false);
+    }
+  };
+
   return (
-    <section id="palatability" className="py-20 bg-hifeed-gray">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 fade-in-up">
-          <div className="bg-hifeed-accent/10 inline-block px-4 py-2 rounded-full text-hifeed-accent font-semibold mb-6 wiggle">
-            🐮 {t('badge') as string}
-          </div>
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-gray-900">{t('title') as string}</h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">{t('subtitle') as string}</p>
-          <p className="text-gray-500 max-w-3xl mx-auto mt-2">{t('description') as string}</p>
+    <section id="palatability" aria-labelledby="palatability-heading" className="bg-white py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <h2
+            id="palatability-heading"
+            className="font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl lg:text-5xl"
+          >
+            {t('title') as string}
+          </h2>
+          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-hifeed-muted sm:text-lg">
+            {t('subtitle') as string}
+          </p>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          <div className="rounded-2xl overflow-hidden shadow-lg">
-            <Image src={media.palatabilityImage.src} alt={media.palatabilityImage.alt} width={1200} height={800} className="w-full h-auto object-cover" />
-          </div>
-          <div className="rounded-2xl overflow-hidden shadow-lg flex items-center justify-center">
-            {/* Embed Google Drive dengan rasio 16:9 agar tidak gepeng */}
-            <div style={{ width: '100%', maxWidth: '300px', aspectRatio: '9/16', background: '#000', borderRadius: '1rem', overflow: 'hidden' }}>
-              <iframe
-                src={media.palatabilityVideoUrl}
-                title="Cattle eating HiFeed pellets"
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-                style={{ width: '100%', height: '100%', border: 0 }}
+
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+          {/* Self-hosted 1.0MB MP4 video player (zero broken Google Drive iframe) */}
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-hifeed-border bg-hifeed-canvas shadow-mineral lg:col-span-7">
+            <div className="relative aspect-video w-full bg-hifeed-pine">
+              <video
+                ref={videoRef}
+                src={videoSrc}
+                poster="/images/palatability-poster.webp"
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover"
+                aria-label={t('videoCaption') as string}
               />
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={playing ? 'Pause cattle feeding video' : 'Play cattle feeding video'}
+                className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-hifeed-pine/90 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-hifeed-pine"
+              >
+                {playing ? (
+                  <Pause className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                )}
+                <span>{playing ? 'Pause' : 'Play'}</span>
+              </button>
+            </div>
+            <div className="p-5">
+              <p className="text-sm leading-relaxed text-hifeed-muted">
+                {t('description') as string}
+              </p>
             </div>
           </div>
+
+          {/* Authentic field proof photo */}
+          <figure className="flex flex-col overflow-hidden rounded-2xl border border-hifeed-border bg-hifeed-canvas shadow-mineral lg:col-span-5">
+            <div className="relative aspect-video w-full flex-1 bg-hifeed-canvas lg:aspect-auto">
+              <img
+                src={media.palatabilityImage.src}
+                alt={media.palatabilityImage.alt}
+                width={960}
+                height={540}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <figcaption className="p-5 text-sm leading-relaxed text-hifeed-muted">
+              {t('fieldPhotoCaption') as string}
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
