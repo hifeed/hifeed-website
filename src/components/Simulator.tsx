@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Clock, Package, Wallet } from 'lucide-react';
+import { ChevronRight, Clock, Package, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from '../i18n/LocaleProvider';
 import { calculateFarmImpact, formatIdr, SIMULATOR_LIMITS } from '../lib/calculator';
 import { trackEvent } from '../lib/analytics';
@@ -181,7 +181,7 @@ const Simulator: React.FC = () => {
               className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-hifeed-forest transition-all hover:bg-emerald-50 active:scale-[0.98]"
             >
               <span>{t('cta') as string}</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              <ChevronRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -1,5 +1,7 @@
 import type { Dictionary, Locale } from '../i18n/dictionaries';
 import type { SiteMedia, SiteSettings } from '../sanity/content';
+import type { BlogPost } from '../content/blog';
+import { BLOG_UI } from '../content/blog';
 import { siteUrl } from '../i18n/config';
 
 export const LOCALIZED_KEYWORDS: Record<Locale, string[]> = {
@@ -154,4 +156,96 @@ export function buildHomeJsonLd(
       },
     ],
   };
+}
+
+export function buildBlogIndexJsonLd(locale: Locale, posts: BlogPost[]): Record<string, unknown> {
+  const ui = BLOG_UI[locale];
+  const blogUrl = `${siteUrl}/${locale}/blog`;
+  const orgId = `${siteUrl}/#organization`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Blog',
+        '@id': `${blogUrl}#blog`,
+        name: ui.indexTitle,
+        description: ui.indexDescription,
+        url: blogUrl,
+        inLanguage: locale,
+        publisher: { '@id': orgId },
+        blogPost: posts.map((post) => ({
+          '@type': 'BlogPosting',
+          headline: post.content[locale].title,
+          url: `${siteUrl}/${locale}/blog/${post.slug}`,
+          datePublished: post.datePublished,
+          dateModified: post.dateModified,
+          image: `${siteUrl}${post.ogImage.src}`,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${blogUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: ui.home, item: `${siteUrl}/${locale}` },
+          { '@type': 'ListItem', position: 2, name: ui.navLabel, item: blogUrl },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildBlogPostJsonLd(locale: Locale, post: BlogPost): Record<string, unknown> {
+  const ui = BLOG_UI[locale];
+  const copy = post.content[locale];
+  const pageUrl = `${siteUrl}/${locale}/blog/${post.slug}`;
+  const blogUrl = `${siteUrl}/${locale}/blog`;
+  const orgId = `${siteUrl}/#organization`;
+
+  const faqItems = copy.blocks.flatMap((block) => (block.type === 'faq' ? block.items : []));
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${pageUrl}#article`,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+      headline: copy.title,
+      description: copy.description,
+      keywords: copy.keyword,
+      inLanguage: locale,
+      datePublished: post.datePublished,
+      dateModified: post.dateModified,
+      image: [`${siteUrl}${post.ogImage.src}`],
+      author: { '@type': 'Organization', name: 'HiFeed', url: siteUrl },
+      publisher: {
+        '@type': 'Organization',
+        '@id': orgId,
+        name: 'HiFeed',
+        url: siteUrl,
+        logo: { '@type': 'ImageObject', url: `${siteUrl}/hifeed_logo.png` },
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: ui.home, item: `${siteUrl}/${locale}` },
+        { '@type': 'ListItem', position: 2, name: ui.navLabel, item: blogUrl },
+        { '@type': 'ListItem', position: 3, name: copy.title, item: pageUrl },
+      ],
+    },
+  ];
+
+  if (faqItems.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
 }

@@ -4,12 +4,20 @@ import React from 'react';
 import Link from 'next/link';
 import { Mail, MapPin } from 'lucide-react';
 import { useLocale, useMedia, useSiteSettings, useTranslations } from '../i18n/LocaleProvider';
+import { BLOG_UI } from '../content/blog';
 
-const Footer: React.FC = () => {
+type FooterProps = {
+  /** `home` (default): in-page hash links. `page` (blog etc.): prefix hash links with `/<locale>`. */
+  variant?: 'home' | 'page';
+};
+
+const Footer: React.FC<FooterProps> = ({ variant = 'home' }) => {
   const t = useTranslations('footer');
   const { locale } = useLocale();
   const { logo } = useMedia();
   const settings = useSiteSettings();
+  const homeBase = variant === 'home' ? '' : `/${locale}`;
+  const blogLabel = BLOG_UI[locale].navLabel;
 
   return (
     <footer className="border-t border-hifeed-border bg-white py-10 text-hifeed-ink sm:py-12">
@@ -52,22 +60,22 @@ const Footer: React.FC = () => {
               </h3>
               <ul className="mt-2 space-y-0.5 text-sm text-hifeed-muted">
                 <li>
-                  <a href="#product-complete_pellet" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                  <a href={`${homeBase}#product-complete_pellet`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
                     {t('completePellet') as string}
                   </a>
                 </li>
                 <li>
-                  <a href="#product-green_concentrate" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                  <a href={`${homeBase}#product-green_concentrate`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
                     {t('greenConcentrate') as string}
                   </a>
                 </li>
                 <li>
-                  <a href="#product-silage" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                  <a href={`${homeBase}#product-silage`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
                     {t('silage') as string}
                   </a>
                 </li>
                 <li>
-                  <a href="#simulator" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                  <a href={`${homeBase}#simulator`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
                     {t('calculator') as string}
                   </a>
                 </li>
@@ -80,6 +88,11 @@ const Footer: React.FC = () => {
               </h3>
               <ul className="mt-2 space-y-0.5 text-sm text-hifeed-muted">
                 <li>
+                  <Link href={`/${locale}/blog`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                    {blogLabel}
+                  </Link>
+                </li>
+                <li>
                   <Link href={`/${locale}/privacy`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
                     {t('privacyPolicy') as string}
                   </Link>
@@ -90,7 +103,7 @@ const Footer: React.FC = () => {
                   </Link>
                 </li>
                 <li>
-                  <a href="#consultation" className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
+                  <a href={`${homeBase}#consultation`} className="inline-flex min-h-[40px] items-center hover:text-hifeed-cta">
                     {t('contact') as string}
                   </a>
                 </li>

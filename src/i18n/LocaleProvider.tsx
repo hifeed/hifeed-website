@@ -15,7 +15,8 @@ interface LocaleContextType {
   media: SiteMedia;
   settings: SiteSettings;
   t: (path: string) => unknown;
-  setLocale: (l: Locale) => void;
+  /** Switch language; `path` is the part after `/<locale>` to stay on the same page (default: home). */
+  setLocale: (l: Locale, path?: string) => void;
 }
 
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
@@ -51,9 +52,9 @@ export const LocaleProvider: React.FC<LocaleProviderProps> = ({ initialLocale, d
       media,
       settings,
       t: (path: string) => get(dictionary, path),
-      setLocale: (l: Locale) => {
+      setLocale: (l: Locale, path = '') => {
         rememberLocale(l);
-        router.push(`/${l}`);
+        router.push(`/${l}${path.startsWith('/') ? path : ''}`);
       },
     } as LocaleContextType;
   }, [locale, dictionary, media, settings, router]);

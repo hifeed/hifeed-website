@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useLocale, useTranslations } from '../i18n/LocaleProvider';
 import type { CalloutItem } from '../i18n/dictionaries';
 import { trackEvent } from '../lib/analytics';
@@ -187,7 +187,7 @@ const ProductHighlights: React.FC = () => {
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-hifeed-cta px-7 py-3 text-sm font-semibold text-white transition-all hover:bg-hifeed-forest active:scale-[0.98] sm:text-base"
               >
                 <span>{t('cta') as string}</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                <ChevronRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </a>
             </div>
           </div>
