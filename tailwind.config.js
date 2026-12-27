@@ -17,6 +17,7 @@ module.exports = {
           surface: '#FFFFFF',
           border: '#D8E3DD',
           pine: '#063B2D',
+          forest: '#063B2D',
           'pine-soft': '#0C4F3D',
           cta: '#007A5A',
           'cta-hover': '#006348',
@@ -25,7 +26,6 @@ module.exports = {
           'mint-soft': '#E3EFEA',
           ink: '#0F1F1A',
           muted: '#374C45',
-          // Legacy aliases kept for /mrv/* backward compatibility
           light: '#E8F5F0',
           dark: '#006B4F',
           accent: '#007A5A',

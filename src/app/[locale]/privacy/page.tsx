@@ -47,21 +47,21 @@ export default async function PrivacyPage({ params }: Props) {
         <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl">
           {l.privacyTitle}
         </h1>
-        <p className="mt-2 font-mono text-xs text-hifeed-muted">{l.lastUpdated}</p>
+        <p className="mt-2 font-mono text-xs text-hifeed-muted">{l.privacyUpdated}</p>
         <p className="mt-6 text-base leading-relaxed text-hifeed-muted">{l.privacyIntro}</p>
 
         <section className="mt-8 space-y-6">
           <div>
-            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.privacyCollectTitle}</h2>
-            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.privacyCollectBody}</p>
+            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.privacyDataTitle}</h2>
+            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.privacyDataBody}</p>
           </div>
           <div>
             <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.privacyUseTitle}</h2>
             <p className="mt-2 leading-relaxed text-hifeed-muted">{l.privacyUseBody}</p>
           </div>
           <div>
-            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.privacyRetentionTitle}</h2>
-            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.privacyRetentionBody}</p>
+            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.privacyContactTitle}</h2>
+            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.privacyContactBody}</p>
           </div>
         </section>
       </article>

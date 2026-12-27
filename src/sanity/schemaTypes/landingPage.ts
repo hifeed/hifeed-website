@@ -5,16 +5,14 @@ import { arrayItemTypeName, localizedTypeFor } from '../lib/localized';
 const SECTIONS: Record<string, { title: string; description?: string }> = {
   meta: { title: 'SEO', description: 'Judul & deskripsi halaman untuk Google dan media sosial.' },
   nav: { title: 'Navigation' },
-  hero: { title: 'Hero & 3D Formula' },
-  challenges: { title: 'Challenges' },
-  solution: { title: 'Solution & Methane Science' },
-  benefits: { title: 'Benefits' },
-  palatability: { title: 'Palatability' },
-  impact: { title: 'Impact & MRV' },
-  simulator: { title: 'ROI & Carbon Simulator' },
+  hero: { title: 'Hero' },
+  highlights: { title: 'Product Highlights' },
+  products: { title: 'Products' },
+  palatability: { title: 'Palatability Proof' },
   stories: { title: 'Stories' },
+  simulator: { title: 'Savings Calculator' },
   faq: { title: 'FAQ' },
-  consultation: { title: 'Consultation & Collaboration' },
+  consultation: { title: 'Order & Collaboration' },
   footer: { title: 'Footer' },
   legal: { title: 'Legal Pages' },
 };
@@ -23,7 +21,7 @@ const FIELD_HELP: Record<string, string> = {
   'meta.title': 'Ideal 50-60 karakter.',
   'meta.description': 'Ideal 120-160 karakter.',
   'hero.title': 'Pertahankan placeholder {highlight}; diganti dengan teks "Highlight" berwarna hijau.',
-  'benefits.items.emoji': 'Nama ikon Lucide (mis. clock, sparkles, trending-down, truck, activity, shield-check).',
+  'products.perks.icon': 'Nama ikon Lucide (clock, trending-down, leaf, truck).',
 };
 
 function titleFromKey(key: string): string {
@@ -51,17 +49,18 @@ function fieldsFromShape(shape: Record<string, unknown>, path: string): FieldDef
             fields: fieldsFromShape(item, fieldPath),
             preview: {
               select: {
-                title: 'title.en',
-                subtitle: 'title.id',
+                title: 'name.en',
+                subtitle: 'name.id',
+                titleAlt: 'title.en',
+                subtitleAlt: 'title.id',
                 question: 'question.en',
                 questionId: 'question.id',
-                value: 'value.en',
-                label: 'label.en',
-                labelId: 'label.id',
+                line1: 'line1.en',
+                line1Id: 'line1.id',
               },
               prepare: (s: Record<string, string | undefined>) => ({
-                title: [s.value, s.title ?? s.question ?? s.label].filter(Boolean).join(' '),
-                subtitle: s.subtitle ?? s.questionId ?? s.labelId,
+                title: s.title ?? s.titleAlt ?? s.question ?? s.line1 ?? 'Item',
+                subtitle: s.subtitle ?? s.subtitleAlt ?? s.questionId ?? s.line1Id,
               }),
             },
           },

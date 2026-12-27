@@ -30,5 +30,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|mrv|studio|affiliate|.*\\..*).*)'],
+  matcher: ['/((?!api|_next|_vercel|studio|affiliate|.*\\..*).*)'],
 };

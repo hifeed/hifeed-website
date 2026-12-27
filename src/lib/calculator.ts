@@ -1,5 +1,3 @@
-import { DEFAULT_CARBON } from './mrv/carbon';
-
 export interface SimulatorInput {
   herdSize: number;
   dailyFeedCostIdr: number;
@@ -16,8 +14,8 @@ export interface SimulatorResult {
   annualSavingsIdr: number;
   /** Estimated labor hours freed per month (~75% prep elimination). */
   monthlyHoursSaved: number;
-  /** Estimated annual enteric methane avoided in tCO2e (using HiFeed MRV enteric constant). */
-  annualMethaneAvoidedTco2e: number;
+  /** Estimated 50 kg sacks needed per month (baseline 3 kg/head/day). */
+  monthlySacks50kg: number;
   /** Anonymous herd size bucket for PII-free analytics. */
   herdBucket: '1-20' | '21-100' | '101-500' | '500+';
 }
@@ -31,6 +29,8 @@ export const SIMULATOR_LIMITS = {
   hoursMax: 16,
   costSavingsRate: 0.30,
   laborSavingsRate: 0.75,
+  dailyKgPerHead: 3,
+  sackWeightKg: 50,
 } as const;
 
 function clampFinite(value: number, min: number, max: number, fallback: number): number {
@@ -62,11 +62,9 @@ export function calculateFarmImpact(input: SimulatorInput): SimulatorResult {
   const monthlySavingsIdr = Math.round(monthlyBaselineCost * SIMULATOR_LIMITS.costSavingsRate);
   const annualSavingsIdr = monthlySavingsIdr * 12;
   const monthlyHoursSaved = Math.round(dailyPrepHours * 30 * SIMULATOR_LIMITS.laborSavingsRate);
-
-  // Uses the exact FAO GLEAM vs HiFeed enteric constant from src/lib/mrv/carbon.ts
-  // (1.01 - 0.597 = 0.413 tCO2e / cattle / year = 0.001131506849 tCO2e / cattle-day)
-  const annualMethaneAvoidedTco2e = Number(
-    (herdSize * 365 * DEFAULT_CARBON.entericReductionPerCattleDay).toFixed(2),
+  const monthlySacks50kg = Math.max(
+    1,
+    Math.ceil((herdSize * SIMULATOR_LIMITS.dailyKgPerHead * 30) / SIMULATOR_LIMITS.sackWeightKg),
   );
 
   return {
@@ -76,7 +74,7 @@ export function calculateFarmImpact(input: SimulatorInput): SimulatorResult {
     monthlySavingsIdr,
     annualSavingsIdr,
     monthlyHoursSaved,
-    annualMethaneAvoidedTco2e,
+    monthlySacks50kg,
     herdBucket: getHerdBucket(herdSize),
   };
 }

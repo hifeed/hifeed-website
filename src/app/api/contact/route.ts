@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     extraFields.push({ type: 'mrkdwn', text: `*Fokus Kolaborasi:*\n${escapeSlackMrkdwn(data.partnershipType)}` });
   }
   if (data.herdSize) extraFields.push({ type: 'mrkdwn', text: `*Populasi Ternak:*\n${escapeSlackMrkdwn(data.herdSize)} ekor` });
-  if (data.feedType) extraFields.push({ type: 'mrkdwn', text: `*Pakan Saat Ini:*\n${escapeSlackMrkdwn(data.feedType)}` });
+  if (data.feedType) extraFields.push({ type: 'mrkdwn', text: `*Produk / Pakan:*\n${escapeSlackMrkdwn(data.feedType)}` });
   if (data.dailyFeed) {
     extraFields.push({ type: 'mrkdwn', text: `*Konsumsi/Sapi/Hari:*\n${escapeSlackMrkdwn(data.dailyFeed)} kg` });
   }

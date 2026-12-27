@@ -10,27 +10,18 @@ const Faq: React.FC = () => {
   const questions = (t('questions') as FaqItem[]) || [];
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="bg-hifeed-canvas py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <h2
-            id="faq-heading"
-            className="font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl lg:text-5xl"
-          >
-            {t('titleA') as string}{' '}
-            <span className="text-hifeed-cta">{t('titleB') as string}</span>
-          </h2>
-          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-hifeed-muted sm:text-lg">
-            {t('subtitle') as string}
-          </p>
-        </div>
+    <section id="faq" aria-labelledby="faq-heading" className="bg-white py-14 sm:py-16">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <h2
+          id="faq-heading"
+          className="text-center font-display text-2xl font-bold tracking-[-0.02em] text-hifeed-ink sm:text-3xl"
+        >
+          {t('title') as string}
+        </h2>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-8 divide-y divide-hifeed-border border-y border-hifeed-border">
           {questions.map((item) => (
-            <details
-              key={item.question}
-              className="group rounded-2xl border border-hifeed-border bg-white p-5 shadow-mineral open:border-hifeed-cta"
-            >
+            <details key={item.question} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold text-hifeed-ink focus-visible:outline-none">
                 <span>{item.question}</span>
                 <ChevronDown
@@ -39,7 +30,7 @@ const Faq: React.FC = () => {
                   aria-hidden="true"
                 />
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-hifeed-muted">
+              <p className="mt-2.5 max-w-[62ch] text-sm leading-relaxed text-hifeed-muted">
                 {item.answer}
               </p>
             </details>

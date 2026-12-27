@@ -9,7 +9,6 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify:carbon": "node --no-warnings scripts/verify-carbon.mjs",
     "verify:cms": "node --no-warnings scripts/verify-cms-mapping.mjs",
     "sanity:seed": "node --no-warnings --env-file=.env.local scripts/sanity-seed.mjs"
   },

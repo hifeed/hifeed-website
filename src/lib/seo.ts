@@ -6,31 +6,35 @@ export const LOCALIZED_KEYWORDS: Record<Locale, string[]> = {
   en: [
     'HiFeed',
     'complete cattle feed pellets',
-    'low-methane cattle feed',
-    'enteric methane reduction feed',
-    'carbon negative livestock feed',
-    'Indigofera cattle feed Indonesia',
-    'sustainable cattle farming',
-    'livestock carbon insetting',
-    'verified cattle MRV',
-    'climate tech agriculture Southeast Asia',
+    'green concentrate pellet',
+    'fermented cattle silage',
     'KOPT 1-1 cattle feed',
+    'ready-to-serve cattle feed',
+    'low-methane cattle feed',
+    'sustainable livestock nutrition',
+    'beef and dairy cattle feed Indonesia',
+    'pellet feed supplier Southeast Asia',
   ],
   id: [
     'HiFeed',
     'pakan sapi lengkap',
     'pelet pakan sapi',
     'complete feed sapi',
+    'green concentrate pellet',
+    'silase pakan ternak',
     'pakan sapi potong',
     'pakan sapi perah',
-    'pakan ternak indigofera',
     'pakan sapi hemat biaya',
     'penggemukan sapi modern',
     'pakan sapi rendah metana',
-    'peternakan berkelanjutan Indonesia',
-    'karbon kredit peternakan',
     'supplier pakan sapi Jawa Barat',
   ],
+};
+
+export const PRODUCT_IMAGES: Record<string, string> = {
+  complete_pellet: '/images/prod-complete-pellet.webp',
+  green_concentrate: '/images/prod-green-concentrate.webp',
+  silage: '/images/prod-silage.webp',
 };
 
 export function serializeJsonLd(graph: Record<string, unknown>): string {
@@ -46,9 +50,27 @@ export function buildHomeJsonLd(
 ): Record<string, unknown> {
   const pageUrl = `${siteUrl}/${locale}`;
   const logoUrl = media.logo.startsWith('http') ? media.logo : `${siteUrl}${media.logo}`;
-  const productImageUrl = `${siteUrl}/images/hero-pellet-exploded.webp`;
   const orgId = `${siteUrl}/#organization`;
   const websiteId = `${siteUrl}/#website`;
+
+  const productItems = dictionary.products.catalog.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    item: {
+      '@type': 'Product',
+      '@id': `${pageUrl}#product-${item.id}`,
+      name: `HiFeed ${item.name}`,
+      description: `${item.tag}. ${item.spec1}. ${item.spec2}.`,
+      image: [`${siteUrl}${PRODUCT_IMAGES[item.id] ?? '/images/og-hifeed.jpg'}`],
+      sku: item.code,
+      category: locale === 'id' ? 'Pakan Ternak Sapi' : 'Cattle Feed Nutrition',
+      brand: {
+        '@type': 'Brand',
+        name: 'HiFeed',
+      },
+      manufacturer: { '@id': orgId },
+    },
+  }));
 
   return {
     '@context': 'https://schema.org',
@@ -101,21 +123,10 @@ export function buildHomeJsonLd(
         publisher: { '@id': orgId },
       },
       {
-        '@type': 'Product',
-        '@id': `${pageUrl}#product-kopt-1-1`,
-        name:
-          locale === 'id'
-            ? 'HiFeed Complete Feed Pellets (KOPT 1-1)'
-            : 'HiFeed Complete Cattle Feed Pellets (KOPT 1-1)',
-        description: dictionary.meta.description,
-        image: [productImageUrl, `${siteUrl}/images/og-hifeed.jpg`],
-        sku: 'KOPT-1-1',
-        category: locale === 'id' ? 'Pakan Ternak Sapi Lengkap' : 'Complete Cattle Feed Pellets',
-        brand: {
-          '@type': 'Brand',
-          name: 'HiFeed',
-        },
-        manufacturer: { '@id': orgId },
+        '@type': 'ItemList',
+        '@id': `${pageUrl}#products`,
+        name: dictionary.products.title,
+        itemListElement: productItems,
       },
       {
         '@type': 'FAQPage',

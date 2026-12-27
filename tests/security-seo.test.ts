@@ -16,14 +16,16 @@ function collectStrings(node: unknown, acc: string[] = []): string[] {
   return acc;
 }
 
-describe('SEO, Security, & Anti-Bocor Guards', () => {
+describe('SEO, Security, Trade-Secret & Anti-Bocor Guards', () => {
   describe('JSON-LD & Sitemap (Positive)', () => {
-    it('builds valid 5-node @graph for EN and ID without fake review/rating schema', () => {
+    it('builds valid 5-node @graph with 3-product ItemList for EN and ID without fake review/rating schema', () => {
       for (const locale of ['en', 'id'] as const) {
         const graph = buildHomeJsonLd(locale, dictionaries[locale], DEFAULT_MEDIA, DEFAULT_SETTINGS);
         const nodes = graph['@graph'] as Array<Record<string, unknown>>;
         const types = nodes.map((n) => n['@type']);
-        expect(types).toEqual(['Organization', 'WebSite', 'Product', 'FAQPage', 'BreadcrumbList']);
+        expect(types).toEqual(['Organization', 'WebSite', 'ItemList', 'FAQPage', 'BreadcrumbList']);
+        const itemList = nodes[2]['itemListElement'] as Array<Record<string, unknown>>;
+        expect(itemList).toHaveLength(3);
         expect(JSON.stringify(graph)).not.toContain('AggregateRating');
         expect(JSON.stringify(graph)).not.toContain('SearchAction');
         expect(LOCALIZED_KEYWORDS[locale].length).toBeGreaterThanOrEqual(10);
@@ -38,7 +40,7 @@ describe('SEO, Security, & Anti-Bocor Guards', () => {
       expect(serialized).toContain('\\u003c/script>');
     });
 
-    it('generates bilingual sitemap covering home, privacy, and terms with hreflang alternates', () => {
+    it('generates bilingual sitemap covering home, privacy, and terms without /mrv', () => {
       const entries = sitemap();
       const urls = entries.map((e) => e.url);
       expect(urls).toContain('https://hifeed.co/en');
@@ -47,13 +49,14 @@ describe('SEO, Security, & Anti-Bocor Guards', () => {
       expect(urls).toContain('https://hifeed.co/id/privacy');
       expect(urls).toContain('https://hifeed.co/en/terms');
       expect(urls).toContain('https://hifeed.co/id/terms');
+      expect(urls.some((u) => u.includes('/mrv'))).toBe(false);
       for (const entry of entries) {
         expect(entry.alternates?.languages?.['x-default']).toMatch(/^https:\/\/hifeed\.co\/en/);
       }
     });
   });
 
-  describe('Security & Anti-Bocor', () => {
+  describe('Security, Trade-Secret, & Anti-Bocor', () => {
     it('allows only https:// affiliate redirect URLs and blocks javascript:/http:/data:', () => {
       expect(isSafeAffiliateUrl('https://docs.google.com/forms/d/e/test')).toBe(true);
       expect(isSafeAffiliateUrl('javascript:alert(1)')).toBe(false);
@@ -105,8 +108,12 @@ describe('SEO, Security, & Anti-Bocor Guards', () => {
       });
     });
 
-    it('contains zero leaked API keys or secrets anywhere in src/ or public/', () => {
+    it('contains zero leaked API keys, MRV dummy data, or trade-secret raw ingredient names anywhere in src/ or public/', () => {
       const root = process.cwd();
+      expect(fs.existsSync(path.join(root, 'src/app/mrv'))).toBe(false);
+      expect(fs.existsSync(path.join(root, 'src/lib/mrv'))).toBe(false);
+      expect(fs.existsSync(path.join(root, 'src/components/mrv'))).toBe(false);
+
       const scanDir = (dir: string): string[] => {
         if (!fs.existsSync(dir)) return [];
         const out: string[] = [];
@@ -121,7 +128,11 @@ describe('SEO, Security, & Anti-Bocor Guards', () => {
       for (const file of files) {
         const content = fs.readFileSync(file, 'utf8');
         expect(content, `Secret leak found in ${file}`).not.toMatch(/sk-db-[A-Za-z0-9]{10,}/);
-        expect(content, `DATABYTE_API_KEY referenced in client/src file ${file}`).not.toContain('DATABYTE_API_KEY');
+        expect(content, `DATABYTE_API_KEY referenced in ${file}`).not.toContain('DATABYTE_API_KEY');
+        expect(content.toLowerCase(), `Trade-secret raw material exposed in ${file}`).not.toMatch(
+          /\b(indigofera|pakchong|hybrid napier)\b/,
+        );
+        expect(content, `MRV dummy reference left in ${file}`).not.toMatch(/\b(213\.3|263\.0|0\.597|\/mrv)\b/);
       }
     });
 

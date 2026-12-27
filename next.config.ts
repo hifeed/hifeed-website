@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/hero-pellet-seq/:path*',
+        source: '/hero-product-seq/:path*',
         headers: [
           {
             key: 'Cache-Control',

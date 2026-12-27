@@ -1,268 +1,185 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ArrowRight, Leaf, Flame, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from '../i18n/LocaleProvider';
-import type { FormulaLayerItem } from '../i18n/dictionaries';
 import { canAnimateSequence, isSmallScreen, ScrollSequence } from '../hero/ScrollSequence';
 import { CAMERA, FRAME_COUNT, TIMELINE } from '../hero/sequence-data';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent } from '../lib/analytics';
 
-const LAYER_ICONS = [Leaf, Flame, ShieldCheck] as const;
-const LAYER_TARGET_PROGRESS = [0.22, 0.58, 1.0] as const;
+const POSTER_SRC = '/images/hero-product-poster.webp';
 
 const Hero: React.FC = () => {
   const t = useTranslations('hero');
   const { locale } = useLocale();
+
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const hostRef = useRef<HTMLDivElement>(null);
-  const seqRef = useRef<ScrollSequence | null>(null);
-
-  const [live, setLive] = useState(false);
-  const [reducedStatic, setReducedStatic] = useState(false);
-  const [activeLayer, setActiveLayer] = useState(0);
-
-  const layers = (t('formulaLayers') as FormulaLayerItem[]) || [];
-  const rawTitle = (t('title') as string) || '';
-  const [pre, post] = rawTitle.split('{highlight}');
+  const canvasHostRef = useRef<HTMLDivElement>(null);
+  const posterRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (!canAnimateSequence()) {
-      setReducedStatic(true);
-      setActiveLayer(2);
-      return;
-    }
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    const host = canvasHostRef.current;
+    const poster = posterRef.current;
+    if (!section || !stage || !host || !poster) return;
+    if (!canAnimateSequence()) return;
 
-    let disposed = false;
-    let cleanup = () => {};
-    const scheduleIdle =
-      typeof window.requestIdleCallback === 'function'
-        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 900 })
-        : (cb: () => void) => window.setTimeout(cb, 180);
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
 
-    const idleId = scheduleIdle(async () => {
+    const mountSequence = async () => {
       try {
         const [{ gsap }, { ScrollTrigger }] = await Promise.all([
           import('gsap'),
           import('gsap/ScrollTrigger'),
         ]);
-        const section = sectionRef.current;
-        const stage = stageRef.current;
-        const host = hostRef.current;
-        if (disposed || !section || !stage || !host) return;
+        if (cancelled) return;
 
         gsap.registerPlugin(ScrollTrigger);
         ScrollTrigger.config({ ignoreMobileResize: true });
 
+        const base = isSmallScreen() ? '/hero-product-seq/m/' : '/hero-product-seq/d/';
         const seq = await ScrollSequence.create(host, {
-          base: isSmallScreen() ? '/hero-pellet-seq/m/' : '/hero-pellet-seq/d/',
+          base,
           count: FRAME_COUNT,
-          camera: CAMERA,
           timeline: TIMELINE,
-          easeTau: 0.09,
+          camera: CAMERA,
         });
-        if (disposed) {
+        if (cancelled) {
           seq.dispose();
           return;
         }
-        seqRef.current = seq;
-        setLive(true);
-
-        const onUpdate = (self: { progress: number }) => {
-          seq.setProgress(self.progress);
-          const idx = self.progress < 0.34 ? 0 : self.progress < 0.68 ? 1 : 2;
-          setActiveLayer((prev) => (prev === idx ? prev : idx));
-        };
+        poster.style.opacity = '0';
 
         const mm = gsap.matchMedia();
+
+        // Desktop: pin the full hero so copy stays anchored beside the orbiting sack
         mm.add('(min-width: 1024px)', () => {
           ScrollTrigger.create({
             trigger: section,
-            start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
+            start: 'top top',
             end: () => `+=${Math.round(window.innerHeight * 1.15)}`,
             pin: true,
-            anticipatePin: 1,
+            scrub: true,
             invalidateOnRefresh: true,
-            onUpdate,
+            onUpdate: (self) => seq.setProgress(self.progress),
           });
         });
 
+        // Mobile: text scrolls naturally first, then stage pins dead-center for smooth thumb scrub
         mm.add('(max-width: 1023px)', () => {
           ScrollTrigger.create({
             trigger: stage,
-            start: () => {
-              const centre = stage.getBoundingClientRect().top + window.scrollY + stage.offsetHeight / 2;
-              return Math.max(0, Math.round(centre - window.innerHeight / 2));
-            },
+            start: 'center center',
             end: () => `+=${Math.round(window.innerHeight * 1.1)}`,
-            pin: stage,
-            anticipatePin: 1,
+            pin: true,
+            scrub: true,
             invalidateOnRefresh: true,
-            onUpdate,
+            onUpdate: (self) => seq.setProgress(self.progress),
           });
         });
 
-        ScrollTrigger.refresh();
         cleanup = () => {
           mm.revert();
           seq.dispose();
-          seqRef.current = null;
         };
       } catch {
-        setReducedStatic(true);
+        // Static poster stays visible seamlessly
       }
-    });
+    };
+
+    const ric = window.requestIdleCallback;
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    if (typeof ric === 'function') {
+      idleId = ric(() => void mountSequence(), { timeout: 900 });
+    } else {
+      timeoutId = setTimeout(() => void mountSequence(), 120);
+    }
 
     return () => {
-      disposed = true;
-      if (typeof window.cancelIdleCallback === 'function') {
-        try {
-          window.cancelIdleCallback(idleId as number);
-        } catch {
-          // ignore
-        }
-      } else {
-        window.clearTimeout(idleId as number);
+      cancelled = true;
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
       }
-      cleanup();
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      cleanup?.();
     };
   }, []);
 
-  const handleLayerSelect = (idx: number) => {
-    setActiveLayer(idx);
-    const targetP = LAYER_TARGET_PROGRESS[idx] ?? 1;
-    seqRef.current?.setProgress(targetP);
-    const layer = layers[idx];
-    if (layer) {
-      trackEvent('pellet_layer_explore', { locale, layer_id: layer.id });
-    }
-  };
-
-  const activeData = layers[activeLayer] ?? layers[0];
+  const titleTemplate = (t('title') as string) || 'Complete Feed. {highlight}';
+  const highlight = (t('highlight') as string) || 'Better Margin.';
+  const [beforeHighlight, afterHighlight] = titleTemplate.split('{highlight}');
 
   return (
     <section
-      id="top"
       ref={sectionRef}
+      id="hero"
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[calc(100dvh-4rem)] flex-col justify-center overflow-hidden bg-[#F4F7F5] pb-12 pt-8 lg:pb-14 lg:pt-10"
+      className="relative flex min-h-[calc(100dvh-1rem)] items-center overflow-x-clip bg-hifeed-canvas pb-6 pt-20 md:pt-24"
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-        {/* Left column: Max 4 concise text elements (Eyebrow, Headline, Subtext, Dual CTA) */}
-        <div className="relative z-10 lg:col-span-5">
-          <p className="inline-flex items-center rounded-full bg-hifeed-mint-soft px-3.5 py-1.5 text-xs font-semibold tracking-wide text-hifeed-pine">
-            {t('badge') as string}
-          </p>
+      <div id="hero-top-sentinel" aria-hidden="true" className="pointer-events-none absolute top-0 h-1 w-full" />
 
-          <h1
-            id="hero-heading"
-            className="mt-5 font-display text-4xl font-bold leading-[1.06] tracking-tight text-hifeed-ink sm:text-5xl lg:text-[3.35rem]"
-            style={{ textWrap: 'balance' }}
-          >
-            {pre}
-            <span className="text-hifeed-green">{t('highlight') as string}</span>
-            {post}
-          </h1>
-
-          <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-hifeed-muted sm:text-lg">
-            {t('description') as string}
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#consultation"
-              onClick={() => trackEvent('cta_click', { locale, location: 'hero', track: 'buy_sample' })}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-hifeed-cta px-6 py-3.5 text-sm font-semibold text-white shadow-mineral transition hover:bg-hifeed-cta-hover active:scale-[0.98]"
+      <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-4">
+          {/* Copy column: max 3 crisp elements (headline, 1-line subtitle, CTAs) */}
+          <div className="relative z-10 lg:col-span-5">
+            <h1
+              id="hero-heading"
+              className="font-display text-[40px] font-bold leading-[1.03] tracking-[-0.03em] text-hifeed-ink sm:text-[52px] lg:text-[56px] xl:text-[64px]"
             >
-              <span>{t('primaryCta') as string}</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-            </a>
-            <Link
-              href="/mrv"
-              onClick={() => trackEvent('mrv_report_open', { locale, location: 'hero' })}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-hifeed-cta bg-white px-6 py-3.5 text-sm font-semibold text-hifeed-cta transition hover:bg-hifeed-mint-soft active:scale-[0.98]"
-            >
-              <span>{t('secondaryCta') as string}</span>
-            </Link>
-          </div>
-        </div>
+              <span className="block">{beforeHighlight.trim()}</span>
+              <span className="block text-hifeed-cta">
+                {highlight}
+                {afterHighlight}
+              </span>
+            </h1>
 
-        {/* Right column: Seamless #F4F7F5 3D Exploded Pellet Canvas + Interactive Formula Layer Inspector */}
-        <div className="relative lg:col-span-7">
-          <div ref={stageRef} className="relative mx-auto w-full max-w-[680px]">
-            <div className="relative aspect-[960/694] w-full bg-[#F4F7F5]">
-              {/* LCP-safe static poster (or opened exploded image if reduced motion / Save-Data) */}
-              <img
-                src={reducedStatic ? '/images/hero-pellet-exploded.webp' : '/images/hero-pellet-poster.webp'}
-                alt={
-                  locale === 'id'
-                    ? 'Anatomi 3D pelet pakan sapi lengkap HiFeed berbasis Indigofera yang menekan metana 50 persen'
-                    : '3D cutaway anatomy of HiFeed Indigofera complete cattle feed pellet reducing methane by 50 percent'
-                }
-                width={960}
-                height={694}
-                fetchPriority="high"
-                className={`h-full w-full object-contain ${live ? 'invisible' : ''}`}
-              />
-              <div
-                ref={hostRef}
-                className={`absolute inset-0 ${live ? '' : 'invisible'}`}
-                aria-hidden="true"
-              />
+            <p className="mt-4 max-w-[44ch] text-base leading-relaxed text-hifeed-muted sm:text-lg lg:mt-5">
+              {t('subtitle') as string}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8">
+              <a
+                href="#consultation"
+                onClick={() => trackEvent('cta_click', { locale, location: 'hero_primary' })}
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-hifeed-cta px-7 py-3.5 text-sm font-semibold text-white transition-all hover:bg-hifeed-forest active:scale-[0.98] sm:text-base"
+              >
+                <span>{t('primaryCta') as string}</span>
+                <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              </a>
+
+              <a
+                href="#products"
+                onClick={() => trackEvent('cta_click', { locale, location: 'hero_secondary' })}
+                className="inline-flex items-center whitespace-nowrap rounded-full border border-hifeed-forest/25 bg-white/75 px-6 py-3.5 text-sm font-semibold text-hifeed-forest transition-colors hover:border-hifeed-forest hover:bg-white active:scale-[0.98] sm:text-base"
+              >
+                {t('secondaryCta') as string}
+              </a>
             </div>
+          </div>
 
-            {/* Interactive Formula Breakdown Controls (synced with scroll & clickable) */}
-            {layers.length > 0 && (
-              <div className="mt-3 rounded-2xl border border-hifeed-border bg-white/95 p-3.5 shadow-mineral backdrop-blur-sm">
-                <div
-                  className="grid grid-cols-1 gap-2 sm:grid-cols-3"
-                  role="tablist"
-                  aria-label={locale === 'id' ? 'Lapisan formula pelet HiFeed' : 'HiFeed pellet formula layers'}
-                >
-                  {layers.map((layer, idx) => {
-                    const Icon = LAYER_ICONS[idx % LAYER_ICONS.length];
-                    const selected = activeLayer === idx;
-                    return (
-                      <button
-                        key={layer.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        onClick={() => handleLayerSelect(idx)}
-                        className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
-                          selected
-                            ? 'border-hifeed-cta bg-hifeed-mint-soft/70 text-hifeed-ink'
-                            : 'border-transparent bg-hifeed-canvas/70 text-hifeed-muted hover:border-hifeed-border hover:text-hifeed-ink'
-                        }`}
-                      >
-                        <Icon
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${selected ? 'text-hifeed-cta' : 'text-hifeed-muted'}`}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                          <div className="font-mono text-xs font-semibold tabular-nums text-hifeed-cta">
-                            {layer.metric}
-                          </div>
-                          <div className="mt-0.5 truncate text-xs font-semibold text-hifeed-ink">
-                            {layer.label}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                {activeData && (
-                  <p className="mt-2.5 border-t border-hifeed-border/70 pt-2.5 text-xs leading-relaxed text-hifeed-muted sm:text-sm">
-                    <span className="font-semibold text-hifeed-ink">{activeData.label}: </span>
-                    {activeData.detail}
-                  </p>
-                )}
-              </div>
-            )}
+          {/* Dominant 3D product stage (seamless #F4F7F5, zero box frame) */}
+          <div className="relative lg:col-span-7">
+            <div
+              ref={stageRef}
+              className="relative mx-auto aspect-[960/679] w-full max-w-[780px] select-none bg-hifeed-canvas"
+            >
+              <img
+                ref={posterRef}
+                src={POSTER_SRC}
+                alt={t('imageAlt') as string}
+                width={960}
+                height={679}
+                fetchPriority="high"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-contain transition-opacity duration-200"
+              />
+              <div ref={canvasHostRef} className="absolute inset-0 h-full w-full" />
+            </div>
           </div>
         </div>
       </div>

@@ -2,186 +2,184 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, BarChart3 } from 'lucide-react';
-import { rememberLocale, useLocale, useMedia, useTranslations } from '../i18n/LocaleProvider';
-import { locales } from '../i18n/config';
+import { Menu, X } from 'lucide-react';
+import { useLocale, useMedia, useTranslations } from '../i18n/LocaleProvider';
 import type { Locale } from '../i18n/dictionaries';
-import { trackEvent } from '@/lib/analytics';
-
-const LanguageSwitch: React.FC<{ locale: Locale; compact?: boolean }> = ({ locale, compact }) => (
-  <div
-    className={`inline-flex items-center rounded-full border border-hifeed-border bg-hifeed-canvas p-0.5 ${compact ? 'gap-0.5' : 'gap-1'}`}
-    role="group"
-    aria-label="Language switcher"
-  >
-    {locales.map((l) => {
-      const active = locale === l;
-      return (
-        <Link
-          key={l}
-          href={`/${l}`}
-          hrefLang={l}
-          onClick={() => {
-            rememberLocale(l);
-            trackEvent('language_switch', { locale, target_locale: l });
-          }}
-          aria-current={active ? 'page' : undefined}
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-            active
-              ? 'bg-hifeed-cta text-white'
-              : 'text-hifeed-muted hover:text-hifeed-ink'
-          }`}
-        >
-          {l.toUpperCase()}
-        </Link>
-      );
-    })}
-  </div>
-);
-
-const SECTION_IDS = ['solution', 'benefits', 'simulator', 'palatability', 'stories'] as const;
+import { trackEvent } from '../lib/analytics';
 
 const Header: React.FC = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeId, setActiveId] = useState<string>('');
-  const { locale } = useLocale();
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const t = useTranslations('nav');
-  const media = useMedia();
+  const { locale, setLocale } = useLocale();
+  const { logo } = useMedia();
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const els = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    if (!els.length) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActiveId(visible.target.id);
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] },
-    );
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const navLinks = [
-    { id: 'solution', label: t('solution') as string },
-    { id: 'benefits', label: t('benefits') as string },
-    { id: 'simulator', label: t('simulator') as string },
-    { id: 'palatability', label: t('palatability') as string },
-    { id: 'stories', label: t('stories') as string },
+  useEffect(() => {
+    const sentinel = document.getElementById('hero-top-sentinel');
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setScrolled(!entries[0]?.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    io.observe(sentinel);
+    return () => io.disconnect();
+  }, []);
+
+  const navItems = [
+    { href: '#products', label: t('products') as string },
+    { href: '#highlights', label: t('highlights') as string },
+    { href: '#palatability', label: t('proof') as string },
+    { href: '#stories', label: t('stories') as string },
+    { href: '#consultation', label: t('contact') as string },
   ];
 
+  const handleLocale = (next: Locale) => {
+    if (next === locale) return;
+    trackEvent('language_switch', { locale, target_locale: next });
+    setLocale(next);
+    setIsOpen(false);
+  };
+
   return (
-    <header className="sticky top-0 z-50 h-16 border-b border-hifeed-border/80 bg-hifeed-canvas/90 backdrop-blur-md">
-      <nav
-        aria-label="Primary"
-        className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
-      >
+    <header
+      className={`fixed inset-x-0 top-0 z-50 h-16 transition-colors duration-200 ${
+        scrolled || isOpen
+          ? 'border-b border-hifeed-border/80 bg-hifeed-canvas/95 backdrop-blur-md'
+          : 'bg-hifeed-canvas/85 backdrop-blur-sm'
+      }`}
+    >
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href={`/${locale}`}
-          className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hifeed-cta rounded-lg"
+          className="flex shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hifeed-cta rounded-lg"
+          aria-label="HiFeed Home"
         >
           <img
-            src={media.logo}
+            src={logo}
             alt="HiFeed"
-            width={118}
-            height={32}
-            className="h-8 w-auto object-contain"
+            width={116}
+            height={36}
+            className="h-8 w-auto object-contain sm:h-9"
           />
         </Link>
 
-        <div className="hidden items-center gap-6 lg:flex">
-          {navLinks.map((link) => (
+        <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
+          {navItems.map((item) => (
             <a
-              key={link.id}
-              href={`#${link.id}`}
-              className={`whitespace-nowrap text-sm font-medium transition-colors ${
-                activeId === link.id
-                  ? 'text-hifeed-cta'
-                  : 'text-hifeed-muted hover:text-hifeed-ink'
-              }`}
+              key={item.href}
+              href={item.href}
+              className="whitespace-nowrap text-sm font-medium text-hifeed-ink/80 transition-colors hover:text-hifeed-cta"
             >
-              {link.label}
+              {item.label}
             </a>
           ))}
-        </div>
+        </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            href="/mrv"
-            onClick={() => trackEvent('mrv_report_open', { locale, location: 'header' })}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-hifeed-border bg-white px-3.5 py-1.5 text-xs font-semibold text-hifeed-pine transition hover:border-hifeed-cta hover:text-hifeed-cta"
+          <div
+            role="group"
+            aria-label={t('language') as string}
+            className="flex items-center rounded-full border border-hifeed-border bg-white/80 p-0.5 text-xs font-semibold"
           >
-            <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('mrv') as string}</span>
-          </Link>
-          <LanguageSwitch locale={locale} />
+            {(['id', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => handleLocale(code)}
+                aria-pressed={locale === code}
+                className={`rounded-full px-2.5 py-1 uppercase transition-colors ${
+                  locale === code
+                    ? 'bg-hifeed-forest text-white'
+                    : 'text-hifeed-muted hover:text-hifeed-ink'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+
           <a
             href="#consultation"
-            onClick={() => trackEvent('cta_click', { locale, location: 'header', track: 'buy_sample' })}
-            className="whitespace-nowrap rounded-full bg-hifeed-cta px-5 py-2 text-sm font-semibold text-white transition hover:bg-hifeed-cta-hover active:scale-[0.98]"
+            onClick={() => trackEvent('cta_click', { locale, location: 'header' })}
+            className="whitespace-nowrap rounded-full bg-hifeed-cta px-5 py-2 text-sm font-semibold text-white transition-transform hover:bg-hifeed-forest active:scale-[0.98]"
           >
-            {t('consultationCta') as string}
+            {t('orderCta') as string}
           </a>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <LanguageSwitch locale={locale} compact />
+          <div
+            role="group"
+            aria-label={t('language') as string}
+            className="flex items-center rounded-full border border-hifeed-border bg-white/80 p-0.5 text-xs font-semibold"
+          >
+            {(['id', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => handleLocale(code)}
+                aria-pressed={locale === code}
+                className={`rounded-full px-2 py-1 uppercase transition-colors ${
+                  locale === code
+                    ? 'bg-hifeed-forest text-white'
+                    : 'text-hifeed-muted hover:text-hifeed-ink'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
+            onClick={() => setIsOpen((v) => !v)}
+            aria-expanded={isOpen}
             aria-controls="mobile-nav-drawer"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-hifeed-border bg-white text-hifeed-ink transition hover:border-hifeed-cta"
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hifeed-border bg-white text-hifeed-ink"
           >
-            {menuOpen ? <X className="h-5 w-5" strokeWidth={1.75} /> : <Menu className="h-5 w-5" strokeWidth={1.75} />}
+            {isOpen ? <X className="h-5 w-5" strokeWidth={1.8} /> : <Menu className="h-5 w-5" strokeWidth={1.8} />}
           </button>
         </div>
-      </nav>
+      </div>
 
-      {menuOpen && (
+      {isOpen && (
         <div
           id="mobile-nav-drawer"
-          className="border-b border-hifeed-border bg-white px-4 pb-5 pt-3 shadow-mineral lg:hidden"
+          className="border-b border-hifeed-border bg-hifeed-canvas px-4 pb-6 pt-3 shadow-lg lg:hidden"
         >
-          <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => (
+          <nav className="flex flex-col gap-1">
+            {navItems.map((item) => (
               <a
-                key={link.id}
-                href={`#${link.id}`}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-hifeed-ink hover:bg-hifeed-canvas"
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+                className="rounded-xl px-3 py-2.5 text-base font-semibold text-hifeed-ink hover:bg-white"
               >
-                {link.label}
+                {item.label}
               </a>
             ))}
-            <Link
-              href="/mrv"
-              onClick={() => {
-                setMenuOpen(false);
-                trackEvent('mrv_report_open', { locale, location: 'mobile_menu' });
-              }}
-              className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-hifeed-pine hover:bg-hifeed-canvas"
-            >
-              <BarChart3 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>{t('investorsCta') as string}</span>
-            </Link>
             <a
               href="#consultation"
               onClick={() => {
-                setMenuOpen(false);
-                trackEvent('cta_click', { locale, location: 'mobile_menu', track: 'buy_sample' });
+                setIsOpen(false);
+                trackEvent('cta_click', { locale, location: 'mobile_menu' });
               }}
-              className="mt-2 block w-full rounded-full bg-hifeed-cta px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-hifeed-cta-hover"
+              className="mt-3 inline-flex items-center justify-center rounded-full bg-hifeed-cta px-5 py-3 text-center text-sm font-semibold text-white"
             >
-              {t('consultationCta') as string}
+              {t('orderCta') as string}
             </a>
-          </div>
+          </nav>
         </div>
       )}
     </header>

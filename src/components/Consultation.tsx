@@ -1,261 +1,224 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Mail, MessageCircle, Package, Handshake, X } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
 import { useLocale, useSiteSettings, useTranslations } from '../i18n/LocaleProvider';
 import {
   buildWhatsappUrl,
+  sanitizeWhatsappDigits,
+  validateContactPayload,
   type InquiryType,
   type PartnershipCategory,
-  validateContactPayload,
-} from '@/lib/contact';
-import { getHerdBucket } from '@/lib/calculator';
-import { trackEvent } from '@/lib/analytics';
-import type { SimulatorTransferDetail } from './Simulator';
+} from '../lib/contact';
+import { trackEvent } from '../lib/analytics';
 
-interface FormState {
-  name: string;
-  whatsapp: string;
-  email: string;
-  organization: string;
-  location: string;
-  herdSize: string;
-  feedType: string;
-  dailyFeed: string;
-  partnershipType: PartnershipCategory;
-  message: string;
-  website: string; // hidden honeypot
-}
-
-const INITIAL_FORM: FormState = {
-  name: '',
-  whatsapp: '',
-  email: '',
-  organization: '',
-  location: '',
-  herdSize: '',
-  feedType: '',
-  dailyFeed: '',
-  partnershipType: 'feedlot_supply',
-  message: '',
-  website: '',
-};
+const PRODUCT_OPTIONS = [
+  'Complete Feed Pellet (KOPT 1-1)',
+  'Green Concentrate Pellet (Pellet GC)',
+  'Fermented Silage (Silase)',
+] as const;
 
 const Consultation: React.FC = () => {
   const t = useTranslations('consultation');
   const { locale } = useLocale();
-  const settings = useSiteSettings();
+  const { whatsappNumber } = useSiteSettings();
 
   const [track, setTrack] = useState<InquiryType>('buy_sample');
-  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [name, setName] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [email, setEmail] = useState('');
+  const [organization, setOrganization] = useState('');
+  const [location, setLocation] = useState('');
+  const [feedType, setFeedType] = useState<string>(PRODUCT_OPTIONS[0]);
+  const [herdSize, setHerdSize] = useState('');
+  const [dailyFeed, setDailyFeed] = useState('');
+  const [partnershipType, setPartnershipType] = useState<PartnershipCategory>('feedlot_supply');
+  const [message, setMessage] = useState('');
   const [simulationSummary, setSimulationSummary] = useState('');
+  const [website, setWebsite] = useState(''); // Honeypot
+
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submittedWaUrl, setSubmittedWaUrl] = useState<string | null>(null);
 
-  // Safely read optional draft cache from browser localStorage (never fails on corrupt JSON)
   useEffect(() => {
-    try {
-      const cached = localStorage.getItem('hifeed_form_data_v2');
-      if (!cached) return;
-      const parsed = JSON.parse(cached) as Partial<FormState>;
-      if (parsed && typeof parsed === 'object') {
-        setForm((prev) => ({
-          ...prev,
-          name: typeof parsed.name === 'string' ? parsed.name : prev.name,
-          whatsapp: typeof parsed.whatsapp === 'string' ? parsed.whatsapp : prev.whatsapp,
-          organization: typeof parsed.organization === 'string' ? parsed.organization : prev.organization,
-          location: typeof parsed.location === 'string' ? parsed.location : prev.location,
-        }));
+    const onSelectProduct = (e: Event) => {
+      const detail = (e as CustomEvent<{ productName?: string }>).detail;
+      if (detail?.productName) {
+        setTrack('buy_sample');
+        setFeedType(detail.productName);
+        setSubmittedWaUrl(null);
       }
-    } catch {
-      // Ignore corrupt cache safely
-    }
-  }, []);
-
-  // Receive simulator transfer cleanly
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const custom = event as CustomEvent<SimulatorTransferDetail>;
-      if (!custom.detail) return;
-      setTrack('buy_sample');
-      setForm((prev) => ({ ...prev, herdSize: String(custom.detail.herdSize) }));
-      setSimulationSummary(custom.detail.summary);
-      setSubmittedWaUrl(null);
     };
-    window.addEventListener('hifeed:simulator-transfer', handler);
-    return () => window.removeEventListener('hifeed:simulator-transfer', handler);
+    const onApplySimulation = (e: Event) => {
+      const detail = (e as CustomEvent<{ herdSize?: string; summary?: string }>).detail;
+      if (detail) {
+        setTrack('buy_sample');
+        if (detail.herdSize) setHerdSize(detail.herdSize);
+        if (detail.summary) setSimulationSummary(detail.summary);
+        setSubmittedWaUrl(null);
+      }
+    };
+    window.addEventListener('hifeed:select-product', onSelectProduct);
+    window.addEventListener('hifeed:apply-simulation', onApplySimulation);
+    return () => {
+      window.removeEventListener('hifeed:select-product', onSelectProduct);
+      window.removeEventListener('hifeed:apply-simulation', onApplySimulation);
+    };
   }, []);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
-  ) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-    }
-  };
+  const directWaHref = `https://wa.me/${sanitizeWhatsappDigits(whatsappNumber)}?text=${encodeURIComponent(
+    locale === 'id'
+      ? `Halo Tim HiFeed, saya ingin tanya info & sample produk ${feedType}.`
+      : `Hello HiFeed Team, I would like product info and a sample quote for ${feedType}.`,
+  )}`;
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateContactPayload({
-      ...form,
+    setFormError('');
+
+    const payload = {
       inquiryType: track,
       locale,
-      simulationSummary: simulationSummary || undefined,
-    });
+      name,
+      whatsapp,
+      email: track === 'collaboration' ? email : undefined,
+      organization,
+      location,
+      feedType: track === 'buy_sample' ? feedType : undefined,
+      herdSize: track === 'buy_sample' ? herdSize : undefined,
+      dailyFeed: track === 'buy_sample' ? dailyFeed : undefined,
+      partnershipType: track === 'collaboration' ? partnershipType : undefined,
+      message,
+      simulationSummary: track === 'buy_sample' ? simulationSummary : undefined,
+      website,
+    };
 
+    const validation = validateContactPayload(payload);
     if (!validation.ok) {
       setErrors(validation.errors);
+      setFormError(t('requiredAlert') as string);
       return;
     }
 
     setErrors({});
     setSubmitting(true);
 
-    const payload = validation.sanitized;
-    const waUrl = payload ? buildWhatsappUrl(settings.whatsappNumber, payload) : null;
-
-    // Best-effort Slack/CRM capture via hardened API; never blocks the user's WhatsApp handoff.
     try {
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          inquiryType: track,
-          locale,
-          simulationSummary: simulationSummary || undefined,
-        }),
+        body: JSON.stringify(payload),
       });
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as {
+          fields?: Record<string, string>;
+          errors?: Record<string, string>;
+          error?: string;
+          message?: string;
+        } | null;
+        const fieldErrors = body?.fields ?? body?.errors;
+        if (fieldErrors) setErrors(fieldErrors);
+        setFormError(body?.error || body?.message || (t('genericError') as string));
+        return;
+      }
+
+      const waUrl = validation.sanitized
+        ? buildWhatsappUrl(whatsappNumber, validation.sanitized)
+        : directWaHref;
+
+      trackEvent('generate_lead', { locale, lead_type: track });
+      setSubmittedWaUrl(waUrl);
     } catch {
-      // Graceful fallback: user still receives WhatsApp + email confirmation card
-    }
-
-    try {
-      localStorage.setItem(
-        'hifeed_form_data_v2',
-        JSON.stringify({
-          name: form.name,
-          whatsapp: form.whatsapp,
-          organization: form.organization,
-          location: form.location,
-        }),
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
-
-    const herdNum = Number(form.herdSize);
-    trackEvent('generate_lead', {
-      locale,
-      lead_type: track,
-      herd_bucket: form.herdSize && Number.isFinite(herdNum) ? getHerdBucket(herdNum) : 'unspecified',
-    });
-
-    setSubmitting(false);
-    setSubmittedWaUrl(waUrl);
-
-    if (waUrl && typeof window !== 'undefined') {
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setFormError(t('genericError') as string);
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const inputBase =
-    'mt-1.5 block w-full rounded-xl border bg-white px-4 py-3 text-sm text-hifeed-ink placeholder:text-hifeed-muted/60 focus:border-hifeed-cta focus:outline-none focus:ring-2 focus:ring-hifeed-cta/25';
+  const resetAll = () => {
+    setSubmittedWaUrl(null);
+    setName('');
+    setWhatsapp('');
+    setEmail('');
+    setOrganization('');
+    setLocation('');
+    setHerdSize('');
+    setDailyFeed('');
+    setMessage('');
+    setSimulationSummary('');
+    setErrors({});
+    setFormError('');
+  };
+
+  const inputClass = (hasErr: boolean) =>
+    `mt-1.5 w-full rounded-xl border bg-white px-4 py-3 text-sm text-hifeed-ink placeholder:text-hifeed-muted/70 focus:outline-none focus:ring-2 ${
+      hasErr
+        ? 'border-red-600 focus:border-red-600 focus:ring-red-200'
+        : 'border-hifeed-border focus:border-hifeed-cta focus:ring-hifeed-cta/20'
+    }`;
 
   return (
-    <section id="consultation" aria-labelledby="consultation-heading" className="bg-white py-20 lg:py-24">
+    <section
+      id="consultation"
+      aria-labelledby="consultation-heading"
+      className="bg-hifeed-canvas py-16 sm:py-20"
+    >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2
             id="consultation-heading"
-            className="font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl lg:text-5xl"
+            className="font-display text-3xl font-bold tracking-[-0.025em] text-hifeed-ink sm:text-4xl lg:text-5xl"
           >
             {t('title') as string}
           </h2>
-          <p className="mx-auto mt-3 max-w-[58ch] text-base leading-relaxed text-hifeed-muted">
+          <p className="mx-auto mt-2.5 max-w-xl text-base text-hifeed-muted sm:text-lg">
             {t('subtitle') as string}
           </p>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-hifeed-border bg-hifeed-canvas p-6 shadow-mineral-lg sm:p-8 lg:p-10">
-          {/* Dual-Track Selector */}
-          <div
-            role="tablist"
-            aria-label={locale === 'id' ? 'Pilih jalur konsultasi' : 'Select inquiry track'}
-            className="grid grid-cols-1 gap-2 rounded-2xl bg-white p-1.5 border border-hifeed-border sm:grid-cols-2"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={track === 'buy_sample'}
-              onClick={() => {
-                setTrack('buy_sample');
-                setErrors({});
-                setSubmittedWaUrl(null);
-              }}
-              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                track === 'buy_sample'
-                  ? 'bg-hifeed-cta text-white shadow-sm'
-                  : 'text-hifeed-muted hover:text-hifeed-ink'
-              }`}
-            >
-              <Package className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>{t('tabBuy') as string}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={track === 'collaboration'}
-              onClick={() => {
-                setTrack('collaboration');
-                setErrors({});
-                setSubmittedWaUrl(null);
-              }}
-              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                track === 'collaboration'
-                  ? 'bg-hifeed-cta text-white shadow-sm'
-                  : 'text-hifeed-muted hover:text-hifeed-ink'
-              }`}
-            >
-              <Handshake className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>{t('tabCollab') as string}</span>
-            </button>
-          </div>
-
-          {simulationSummary && track === 'buy_sample' && (
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-hifeed-cta/30 bg-hifeed-mint-soft/70 px-4 py-3 text-xs font-medium text-hifeed-pine">
-              <div>
-                <span className="font-bold">{t('simulationAttachedLabel') as string}: </span>
-                <span className="font-mono">{simulationSummary}</span>
-              </div>
+        {/* Track Switcher */}
+        <div
+          role="tablist"
+          aria-label="Inquiry track"
+          className="mx-auto mt-8 grid max-w-md grid-cols-2 rounded-full border border-hifeed-border bg-white p-1"
+        >
+          {(['buy_sample', 'collaboration'] as const).map((tab) => {
+            const active = track === tab;
+            return (
               <button
+                key={tab}
                 type="button"
-                onClick={() => setSimulationSummary('')}
-                aria-label="Remove simulation estimate"
-                className="rounded-lg p-1 text-hifeed-pine hover:bg-white/60"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setTrack(tab);
+                  setErrors({});
+                  setFormError('');
+                  setSubmittedWaUrl(null);
+                }}
+                className={`rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+                  active
+                    ? 'bg-hifeed-forest text-white'
+                    : 'text-hifeed-muted hover:text-hifeed-ink'
+                }`}
               >
-                <X className="h-3.5 w-3.5" />
+                {tab === 'buy_sample' ? (t('tabBuy') as string) : (t('tabCollaborate') as string)}
               </button>
-            </div>
-          )}
+            );
+          })}
+        </div>
 
+        <div className="mt-6 rounded-2xl border border-hifeed-border bg-white p-6 shadow-mineral sm:p-8">
           {submittedWaUrl ? (
-            <div
-              role="status"
-              className="mt-6 rounded-2xl border border-hifeed-cta/30 bg-white p-6 text-center sm:p-8"
-            >
-              <CheckCircle2 className="mx-auto h-10 w-10 text-hifeed-cta" strokeWidth={1.75} aria-hidden="true" />
-              <h3 className="mt-3 font-display text-xl font-bold text-hifeed-ink">
+            <div className="py-6 text-center">
+              <CheckCircle2 className="mx-auto h-12 w-12 text-hifeed-cta" strokeWidth={1.8} />
+              <h3 className="mt-4 font-display text-2xl font-bold text-hifeed-ink">
                 {t('successTitle') as string}
               </h3>
-              <p className="mx-auto mt-2 max-w-[50ch] text-sm leading-relaxed text-hifeed-muted">
+              <p className="mx-auto mt-2 max-w-md text-sm text-hifeed-muted">
                 {t('successDesc') as string}
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -263,24 +226,24 @@ const Consultation: React.FC = () => {
                   href={submittedWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-hifeed-cta px-6 py-3 text-sm font-semibold text-white transition hover:bg-hifeed-cta-hover"
+                  className="inline-flex items-center gap-2 rounded-full bg-hifeed-cta px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-hifeed-forest"
                 >
-                  <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t('openWhatsappAgain') as string}</span>
+                  <MessageCircle className="h-4 w-4" strokeWidth={2} />
+                  <span>{t('openWhatsapp') as string}</span>
                 </a>
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-hifeed-cta px-5 py-3 text-sm font-semibold text-hifeed-cta transition hover:bg-hifeed-mint-soft"
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="rounded-full border border-hifeed-border px-6 py-3 text-sm font-semibold text-hifeed-ink hover:bg-hifeed-canvas"
                 >
-                  <Mail className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t('emailFallback') as string}</span>
-                </a>
+                  {t('resetForm') as string}
+                </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-              {/* Hidden honeypot field for bot deterrence */}
-              <div className="sr-only" aria-hidden="true">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              {/* Honeypot anti-spam field */}
+              <div className="hidden" aria-hidden="true">
                 <label htmlFor="contact-website">Website</label>
                 <input
                   id="contact-website"
@@ -288,237 +251,216 @@ const Consultation: React.FC = () => {
                   type="text"
                   tabIndex={-1}
                   autoComplete="off"
-                  value={form.website}
-                  onChange={handleChange}
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {simulationSummary && track === 'buy_sample' && (
+                <div className="rounded-xl border border-hifeed-cta/25 bg-hifeed-canvas px-4 py-3 text-xs font-medium text-hifeed-forest">
+                  {simulationSummary}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="contact-name" className="block text-sm font-semibold text-hifeed-ink">
-                    {t('name') as string} <span className="text-hifeed-cta">*</span>
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-hifeed-ink">
+                    {t('name') as string} *
                   </label>
                   <input
                     id="contact-name"
-                    name="name"
                     type="text"
                     required
-                    value={form.name}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? 'err-name' : undefined}
-                    className={`${inputBase} ${errors.name ? 'border-red-600' : 'border-hifeed-border'}`}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={inputClass(Boolean(errors.name))}
                   />
-                  {errors.name && (
-                    <p id="err-name" className="mt-1.5 text-xs font-medium text-red-700">
-                      {errors.name}
-                    </p>
-                  )}
+                  {errors.name && <p className="mt-1 text-xs text-red-700">{errors.name}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="contact-whatsapp" className="block text-sm font-semibold text-hifeed-ink">
-                    {t('whatsapp') as string} <span className="text-hifeed-cta">*</span>
+                  <label htmlFor="contact-wa" className="block text-xs font-semibold text-hifeed-ink">
+                    {t('whatsapp') as string} *
                   </label>
                   <input
-                    id="contact-whatsapp"
-                    name="whatsapp"
+                    id="contact-wa"
                     type="tel"
                     required
-                    value={form.whatsapp}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.whatsapp)}
-                    aria-describedby={errors.whatsapp ? 'err-whatsapp' : undefined}
-                    placeholder="0812xxxxxxxx"
-                    className={`${inputBase} ${errors.whatsapp ? 'border-red-600' : 'border-hifeed-border'}`}
+                    placeholder="08xxxxxxxxxx"
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    className={inputClass(Boolean(errors.whatsapp))}
                   />
-                  {errors.whatsapp && (
-                    <p id="err-whatsapp" className="mt-1.5 text-xs font-medium text-red-700">
-                      {errors.whatsapp}
-                    </p>
-                  )}
+                  {errors.whatsapp && <p className="mt-1 text-xs text-red-700">{errors.whatsapp}</p>}
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="contact-org" className="block text-sm font-semibold text-hifeed-ink">
-                    {(track === 'collaboration' ? t('organization') : t('farmName')) as string}{' '}
-                    <span className="text-hifeed-cta">*</span>
+                  <label htmlFor="contact-org" className="block text-xs font-semibold text-hifeed-ink">
+                    {track === 'collaboration' ? (t('organization') as string) : (t('farmName') as string)} *
                   </label>
                   <input
                     id="contact-org"
-                    name="organization"
                     type="text"
                     required
-                    value={form.organization}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.organization)}
-                    aria-describedby={errors.organization ? 'err-org' : undefined}
-                    className={`${inputBase} ${errors.organization ? 'border-red-600' : 'border-hifeed-border'}`}
+                    value={organization}
+                    onChange={(e) => setOrganization(e.target.value)}
+                    className={inputClass(Boolean(errors.organization))}
                   />
-                  {errors.organization && (
-                    <p id="err-org" className="mt-1.5 text-xs font-medium text-red-700">
-                      {errors.organization}
-                    </p>
-                  )}
+                  {errors.organization && <p className="mt-1 text-xs text-red-700">{errors.organization}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="contact-location" className="block text-sm font-semibold text-hifeed-ink">
-                    {t('location') as string} <span className="text-hifeed-cta">*</span>
+                  <label htmlFor="contact-loc" className="block text-xs font-semibold text-hifeed-ink">
+                    {t('location') as string} *
                   </label>
                   <input
-                    id="contact-location"
-                    name="location"
+                    id="contact-loc"
                     type="text"
                     required
-                    value={form.location}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.location)}
-                    aria-describedby={errors.location ? 'err-location' : undefined}
-                    className={`${inputBase} ${errors.location ? 'border-red-600' : 'border-hifeed-border'}`}
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    className={inputClass(Boolean(errors.location))}
                   />
-                  {errors.location && (
-                    <p id="err-location" className="mt-1.5 text-xs font-medium text-red-700">
-                      {errors.location}
-                    </p>
-                  )}
+                  {errors.location && <p className="mt-1 text-xs text-red-700">{errors.location}</p>}
                 </div>
               </div>
 
               {track === 'buy_sample' ? (
-                <div className="grid grid-cols-1 items-end gap-5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
                   <div>
-                    <label htmlFor="contact-herd" className="block text-sm font-semibold text-hifeed-ink">
+                    <label htmlFor="contact-product" className="block text-xs font-semibold text-hifeed-ink">
+                      {t('productInterest') as string}
+                    </label>
+                    <select
+                      id="contact-product"
+                      value={feedType}
+                      onChange={(e) => setFeedType(e.target.value)}
+                      className={inputClass(false)}
+                    >
+                      {PRODUCT_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-herd" className="block text-xs font-semibold text-hifeed-ink">
                       {t('herdSize') as string}
                     </label>
                     <input
                       id="contact-herd"
-                      name="herdSize"
                       type="number"
-                      min={1}
+                      min={0}
                       max={100000}
-                      value={form.herdSize}
-                      onChange={handleChange}
-                      aria-invalid={Boolean(errors.herdSize)}
-                      className={`${inputBase} ${errors.herdSize ? 'border-red-600' : 'border-hifeed-border'}`}
+                      value={herdSize}
+                      onChange={(e) => setHerdSize(e.target.value)}
+                      className={inputClass(Boolean(errors.herdSize))}
                     />
-                    {errors.herdSize && (
-                      <p className="mt-1.5 text-xs font-medium text-red-700">{errors.herdSize}</p>
-                    )}
+                    {errors.herdSize && <p className="mt-1 text-xs text-red-700">{errors.herdSize}</p>}
                   </div>
+
                   <div>
-                    <label htmlFor="contact-feed" className="block text-sm font-semibold text-hifeed-ink">
-                      {t('feedType') as string}
-                    </label>
-                    <input
-                      id="contact-feed"
-                      name="feedType"
-                      type="text"
-                      value={form.feedType}
-                      onChange={handleChange}
-                      className={`${inputBase} border-hifeed-border`}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-daily" className="block text-sm font-semibold text-hifeed-ink">
+                    <label htmlFor="contact-daily" className="block text-xs font-semibold text-hifeed-ink">
                       {t('dailyFeed') as string}
                     </label>
                     <input
                       id="contact-daily"
-                      name="dailyFeed"
                       type="number"
+                      step="0.5"
                       min={0}
                       max={200}
-                      step="0.5"
-                      value={form.dailyFeed}
-                      onChange={handleChange}
-                      aria-invalid={Boolean(errors.dailyFeed)}
-                      className={`${inputBase} ${errors.dailyFeed ? 'border-red-600' : 'border-hifeed-border'}`}
+                      value={dailyFeed}
+                      onChange={(e) => setDailyFeed(e.target.value)}
+                      className={inputClass(Boolean(errors.dailyFeed))}
                     />
-                    {errors.dailyFeed && (
-                      <p className="mt-1.5 text-xs font-medium text-red-700">{errors.dailyFeed}</p>
-                    )}
+                    {errors.dailyFeed && <p className="mt-1 text-xs text-red-700">{errors.dailyFeed}</p>}
                   </div>
                 </div>
               ) : (
-                <>
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="contact-email" className="block text-sm font-semibold text-hifeed-ink">
-                        {t('email') as string} <span className="text-hifeed-cta">*</span>
-                      </label>
-                      <input
-                        id="contact-email"
-                        name="email"
-                        type="email"
-                        required
-                        value={form.email}
-                        onChange={handleChange}
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? 'err-email' : undefined}
-                        className={`${inputBase} ${errors.email ? 'border-red-600' : 'border-hifeed-border'}`}
-                      />
-                      {errors.email && (
-                        <p id="err-email" className="mt-1.5 text-xs font-medium text-red-700">
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="contact-ptype" className="block text-sm font-semibold text-hifeed-ink">
-                        {t('partnershipType') as string}
-                      </label>
-                      <select
-                        id="contact-ptype"
-                        name="partnershipType"
-                        value={form.partnershipType}
-                        onChange={handleChange}
-                        className={`${inputBase} border-hifeed-border`}
-                      >
-                        <option value="feedlot_supply">{t('partnershipFeedlot') as string}</option>
-                        <option value="cooperative_distribution">{t('partnershipCoop') as string}</option>
-                        <option value="carbon_insetting">{t('partnershipCarbon') as string}</option>
-                        <option value="research_investment">{t('partnershipInvest') as string}</option>
-                        <option value="other">{t('partnershipOther') as string}</option>
-                      </select>
-                    </div>
-                  </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="contact-message" className="block text-sm font-semibold text-hifeed-ink">
-                      {t('message') as string}
+                    <label htmlFor="contact-email" className="block text-xs font-semibold text-hifeed-ink">
+                      {t('email') as string} *
                     </label>
-                    <textarea
-                      id="contact-message"
-                      name="message"
-                      rows={3}
-                      value={form.message}
-                      onChange={handleChange}
-                      className={`${inputBase} border-hifeed-border`}
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={inputClass(Boolean(errors.email))}
                     />
+                    {errors.email && <p className="mt-1 text-xs text-red-700">{errors.email}</p>}
                   </div>
-                </>
+
+                  <div>
+                    <label htmlFor="contact-ptype" className="block text-xs font-semibold text-hifeed-ink">
+                      {t('partnershipType') as string}
+                    </label>
+                    <select
+                      id="contact-ptype"
+                      value={partnershipType}
+                      onChange={(e) => setPartnershipType(e.target.value as PartnershipCategory)}
+                      className={inputClass(false)}
+                    >
+                      <option value="feedlot_supply">{t('partnershipFeedlot') as string}</option>
+                      <option value="cooperative_distribution">{t('partnershipCooperative') as string}</option>
+                      <option value="carbon_insetting">{t('partnershipSustainability') as string}</option>
+                      <option value="research_investment">{t('partnershipResearch') as string}</option>
+                      <option value="other">{t('partnershipOther') as string}</option>
+                    </select>
+                  </div>
+                </div>
               )}
 
-              {Object.keys(errors).length > 0 && (
-                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800">
-                  {t('requiredAlert') as string}
+              <div>
+                <label htmlFor="contact-msg" className="block text-xs font-semibold text-hifeed-ink">
+                  {t('message') as string}
+                </label>
+                <textarea
+                  id="contact-msg"
+                  rows={2}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className={inputClass(false)}
+                />
+              </div>
+
+              {formError && (
+                <p role="alert" className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800">
+                  {formError}
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-hifeed-cta px-6 py-4 text-sm font-semibold text-white shadow-mineral transition hover:bg-hifeed-cta-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  {submitting
-                    ? '...'
-                    : ((track === 'collaboration' ? t('submitCollab') : t('submit')) as string)}
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-hifeed-cta px-7 py-3.5 text-sm font-semibold text-white transition-all hover:bg-hifeed-forest active:scale-[0.98] disabled:opacity-60 sm:flex-none"
+                >
+                  <Send className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  <span>
+                    {submitting
+                      ? (t('submitting') as string)
+                      : track === 'buy_sample'
+                        ? (t('submitBuy') as string)
+                        : (t('submitCollaborate') as string)}
+                  </span>
+                </button>
+
+                <a
+                  href={directWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('direct_wa_click', { locale, track })}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-hifeed-forest/25 px-6 py-3.5 text-sm font-semibold text-hifeed-forest transition-colors hover:border-hifeed-forest hover:bg-hifeed-canvas"
+                >
+                  <MessageCircle className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  <span>{t('directWaLabel') as string}</span>
+                </a>
+              </div>
             </form>
           )}
         </div>

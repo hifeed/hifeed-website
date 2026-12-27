@@ -1,9 +1,9 @@
 export type AnalyticsEventName =
   | 'cta_click'
+  | 'product_cta_click'
   | 'calculator_used'
   | 'generate_lead'
-  | 'mrv_report_open'
-  | 'pellet_layer_explore'
+  | 'direct_wa_click'
   | 'language_switch';
 
 /**
@@ -13,10 +13,10 @@ export type AnalyticsEventName =
 export interface SafeAnalyticsParams {
   locale?: 'en' | 'id';
   location?: string;
-  track?: 'buy_sample' | 'collaboration' | 'mrv';
+  track?: 'buy_sample' | 'collaboration';
   lead_type?: 'buy_sample' | 'collaboration';
   herd_bucket?: '1-20' | '21-100' | '101-500' | '500+' | 'unspecified';
-  layer_id?: string;
+  product?: string;
   target_locale?: 'en' | 'id';
 }
 
@@ -26,7 +26,7 @@ const ALLOWED_KEYS = new Set<keyof SafeAnalyticsParams>([
   'track',
   'lead_type',
   'herd_bucket',
-  'layer_id',
+  'product',
   'target_locale',
 ]);
 

@@ -47,21 +47,17 @@ export default async function TermsPage({ params }: Props) {
         <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl">
           {l.termsTitle}
         </h1>
-        <p className="mt-2 font-mono text-xs text-hifeed-muted">{l.lastUpdated}</p>
+        <p className="mt-2 font-mono text-xs text-hifeed-muted">{l.termsUpdated}</p>
         <p className="mt-6 text-base leading-relaxed text-hifeed-muted">{l.termsIntro}</p>
 
         <section className="mt-8 space-y-6">
           <div>
-            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.termsEstimateTitle}</h2>
-            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.termsEstimateBody}</p>
+            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.termsEstimatesTitle}</h2>
+            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.termsEstimatesBody}</p>
           </div>
           <div>
-            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.termsMrvTitle}</h2>
-            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.termsMrvBody}</p>
-          </div>
-          <div>
-            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.termsContactTitle}</h2>
-            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.termsContactBody}</p>
+            <h2 className="font-display text-xl font-bold text-hifeed-ink">{l.termsSupplyTitle}</h2>
+            <p className="mt-2 leading-relaxed text-hifeed-muted">{l.termsSupplyBody}</p>
           </div>
         </section>
       </article>

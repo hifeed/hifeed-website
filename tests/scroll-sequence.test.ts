@@ -4,7 +4,7 @@ import path from 'node:path';
 import { canAnimateSequence } from '@/hero/ScrollSequence';
 import { CAMERA, FRAME_COUNT, TIMELINE } from '@/hero/sequence-data';
 
-describe('Hero 3D Exploded Pellet Sequence Integrity & Guardrails', () => {
+describe('Hero 3D Product Orbit Sequence Integrity & Guardrails', () => {
   it('has matching FRAME_COUNT, CAMERA, monotonic TIMELINE, and all desktop/mobile WebP frames on disk', () => {
     expect(FRAME_COUNT).toBeGreaterThanOrEqual(40);
     expect(CAMERA).toHaveLength(FRAME_COUNT);
@@ -17,12 +17,11 @@ describe('Hero 3D Exploded Pellet Sequence Integrity & Guardrails', () => {
     }
 
     const root = process.cwd();
-    expect(fs.existsSync(path.join(root, 'public/images/hero-pellet-poster.webp'))).toBe(true);
-    expect(fs.existsSync(path.join(root, 'public/images/hero-pellet-exploded.webp'))).toBe(true);
+    expect(fs.existsSync(path.join(root, 'public/images/hero-product-poster.webp'))).toBe(true);
     for (let i = 1; i <= FRAME_COUNT; i++) {
       const name = `${String(i).padStart(3, '0')}.webp`;
-      expect(fs.existsSync(path.join(root, 'public/hero-pellet-seq/d', name))).toBe(true);
-      expect(fs.existsSync(path.join(root, 'public/hero-pellet-seq/m', name))).toBe(true);
+      expect(fs.existsSync(path.join(root, 'public/hero-product-seq/d', name))).toBe(true);
+      expect(fs.existsSync(path.join(root, 'public/hero-product-seq/m', name))).toBe(true);
     }
   });
 

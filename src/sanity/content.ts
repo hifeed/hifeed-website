@@ -1,10 +1,8 @@
 import { dictionaries, type Dictionary, type Locale } from '../i18n/dictionaries';
 import { client, imageUrl, type ImageWithAlt } from './lib/client';
 import { delocalize, mergeContent } from './lib/localized';
-import { LANDING_PAGE_ID, SITE_SETTINGS_ID, CARBON_ACCOUNTING_ID, SANITY_CACHE_TAG } from './env';
-import { carbonFromSanity } from './lib/carbonMapping';
+import { LANDING_PAGE_ID, SITE_SETTINGS_ID, SANITY_CACHE_TAG } from './env';
 import { DEFAULT_SETTINGS, type SiteSettings } from './siteDefaults';
-import { DEFAULT_CARBON_DATA, type CarbonDataset } from '../lib/mrv/carbon';
 import { LOCALIZED_KEYWORDS } from '../lib/seo';
 
 export type { SiteSettings };
@@ -149,20 +147,5 @@ export async function getAffiliateUrl(slug: string): Promise<string | null> {
   } catch (error) {
     console.error('[sanity] Failed to fetch affiliate link.', error);
     return null;
-  }
-}
-
-export async function getCarbonData(): Promise<CarbonDataset> {
-  if (!client) return DEFAULT_CARBON_DATA;
-  try {
-    const doc = await client.fetch<Record<string, unknown> | null>(
-      `*[_type == "carbonAccounting" && _id == $id][0]`,
-      { id: CARBON_ACCOUNTING_ID },
-      { next: { tags: [SANITY_CACHE_TAG] } },
-    );
-    return carbonFromSanity(doc, DEFAULT_CARBON_DATA);
-  } catch (error) {
-    console.error('[sanity] Failed to fetch carbon accounting, using workbook data.', error);
-    return DEFAULT_CARBON_DATA;
   }
 }
