@@ -1,33 +1,29 @@
-import Header from "../../components/Header";
-import Hero from "../../components/Hero";
-import Challenges from "../../components/Challenges";
-import Solution from "../../components/Solution";
-import Benefits from "../../components/Benefits";
-import Impact from "../../components/Impact";
-import Stories from "../../components/Stories";
-import Palatability from "../../components/Palatability";
-import Consultation from "../../components/Consultation";
-import Footer from "../../components/Footer";
-import InvestorsFloatingButton from "../../components/InvestorsFloatingButton";
-import ScrollAnimations from "../../components/ScrollAnimations";
+import Header from '../../components/Header';
+import Hero from '../../components/Hero';
+import ProductHighlights from '../../components/ProductHighlights';
+import Products from '../../components/Products';
+import Palatability from '../../components/Palatability';
+import Stories from '../../components/Stories';
+import Simulator from '../../components/Simulator';
+import Faq from '../../components/Faq';
+import Consultation from '../../components/Consultation';
+import Footer from '../../components/Footer';
 
 export default function Home() {
   return (
     <>
-      <ScrollAnimations />
       <Header />
-      <main>
+      <main id="main-content">
         <Hero />
-        <Challenges />
-        <Solution />
-        <Benefits />
+        <ProductHighlights />
+        <Products />
         <Palatability />
-        <Impact />
         <Stories />
+        <Simulator />
+        <Faq />
         <Consultation />
       </main>
       <Footer />
-      <InvestorsFloatingButton />
     </>
   );
 }

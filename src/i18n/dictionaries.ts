@@ -1,129 +1,174 @@
 export type Locale = 'en' | 'id';
 
 export interface NavDict {
-  challenges: string;
-  solution: string;
-  benefits: string;
-  palatability: string;
+  products: string;
+  highlights: string;
+  proof: string;
   stories: string;
-  careers: string;
-  consultationCta: string;
+  contact: string;
+  orderCta: string;
   language: string;
-  investorsCta: string;
+  skipToContent: string;
 }
 
 export interface HeroDict {
-  badge: string;
-  title: string; // contains placeholder {highlight}
+  title: string; // contains {highlight}
   highlight: string;
   subtitle: string;
-  description: string;
   primaryCta: string;
   secondaryCta: string;
+  imageAlt: string;
 }
 
-export interface BenefitItem { emoji: string; title: string; description: string }
-export interface BenefitsDict {
-  badge: string;
-  titleA: string;
-  titleB: string;
+export interface CalloutItem {
+  id: string;
+  line1: string;
+  line2: string;
+}
+
+export interface HighlightsDict {
+  headingLine1: string;
+  headingLine2: string;
+  body: string;
+  cta: string;
+  imageAlt: string;
+  callouts: CalloutItem[];
+}
+
+export interface ProductCatalogItem {
+  id: string;
+  name: string;
+  code: string;
+  tag: string;
+  spec1: string;
+  spec2: string;
+  cta: string;
+  imageAlt: string;
+}
+
+export interface ProductPerkItem {
+  icon: string;
+  title: string;
+  desc: string;
+}
+
+export interface ProductsDict {
+  title: string;
   subtitle: string;
-  items: BenefitItem[];
+  catalog: ProductCatalogItem[];
+  perks: ProductPerkItem[];
 }
 
 export interface PalatabilityDict {
-  badge: string;
   title: string;
   subtitle: string;
-  description: string;
+  videoCaption: string;
+  fieldPhotoCaption: string;
+}
+
+export interface StoriesDict {
+  title: string;
+  quote: string;
+  farmerName: string;
+  farmerDesc: string;
+  partnersLabel: string;
+}
+
+export interface SimulatorDict {
+  title: string;
+  subtitle: string;
+  herdLabel: string;
+  herdUnit: string;
+  costLabel: string;
+  costUnit: string;
+  hoursLabel: string;
+  hoursUnit: string;
+  monthlySavingsLabel: string;
+  hoursSavedLabel: string;
+  hoursUnitShort: string;
+  sacksLabel: string;
+  sacksUnit: string;
+  cta: string;
+  disclaimer: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface FaqDict {
+  title: string;
+  questions: FaqItem[];
 }
 
 export interface ConsultationDict {
   title: string;
+  subtitle: string;
+  tabBuy: string;
+  tabCollaborate: string;
   name: string;
   whatsapp: string;
+  email: string;
   farmName: string;
+  organization: string;
   location: string;
+  productInterest: string;
   herdSize: string;
-  feedType: string;
   dailyFeed: string;
-  submit: string;
+  partnershipType: string;
+  partnershipFeedlot: string;
+  partnershipCooperative: string;
+  partnershipSustainability: string;
+  partnershipResearch: string;
+  partnershipOther: string;
+  message: string;
+  submitBuy: string;
+  submitCollaborate: string;
+  submitting: string;
+  directWaLabel: string;
+  successTitle: string;
+  successDesc: string;
+  openWhatsapp: string;
+  resetForm: string;
+  genericError: string;
   requiredAlert: string;
 }
 
 export interface FooterDict {
   about: string;
-  addressTitle: string;
   company: string;
   address: string;
   copyright: string;
-  solutionsMenu: string;
-  feedTech: string;
-  costReduction: string;
-  carbonImpact: string;
-  successStories: string;
+  productsMenu: string;
+  completePellet: string;
+  greenConcentrate: string;
+  silage: string;
+  calculator: string;
   supportMenu: string;
   privacyPolicy: string;
   termsOfService: string;
   contact: string;
-  partnersTitle?: string;
-  partnersDesc?: string;
 }
 
-export interface StoriesDict {
-  badge: string;
-  titleA: string;
-  titleB: string;
-  subtitle: string;
-  quote: string;
-  farmerName: string;
-  farmerDesc: string;
-}
-
-export interface SolutionDict {
-  badge: string;
-  titleA: string;
-  titleB: string;
-  card1Title: string;
-  card1Desc: string;
-  card2Title: string;
-  card2Desc: string;
-  card3Title: string;
-  card3Desc: string;
-  svgLabel1: string;
-  svgLabel2: string;
-  svgLabel3: string;
-  svgLabel4: string;
-  svgLabel5: string;
-  svgLabel6: string;
-}
-
-export interface ImpactStat { value: string; label: string }
-export interface ImpactDict {
-  badge: string;
-  titleA: string;
-  titleB: string;
-  subtitle: string;
-  missionTitle: string;
-  missionDesc: string;
-  visionTitle: string;
-  visionDesc: string;
-  stats: ImpactStat[];
-}
-
-export interface ChallengesDict {
-  badge: string;
-  titleA: string;
-  titleB: string;
-  subtitle: string;
-  card1Title: string;
-  card1Desc: string;
-  card2Title: string;
-  card2Desc: string;
-  card3Title: string;
-  card3Desc: string;
-  card4Title: string;
-  card4Desc: string;
+export interface LegalDict {
+  privacyTitle: string;
+  privacyUpdated: string;
+  privacyIntro: string;
+  privacyDataTitle: string;
+  privacyDataBody: string;
+  privacyUseTitle: string;
+  privacyUseBody: string;
+  privacyContactTitle: string;
+  privacyContactBody: string;
+  termsTitle: string;
+  termsUpdated: string;
+  termsIntro: string;
+  termsEstimatesTitle: string;
+  termsEstimatesBody: string;
+  termsSupplyTitle: string;
+  termsSupplyBody: string;
+  backHome: string;
 }
 
 export interface MetaDict {
@@ -136,281 +181,428 @@ export interface Dictionary {
   meta: MetaDict;
   nav: NavDict;
   hero: HeroDict;
-  benefits: BenefitsDict;
+  highlights: HighlightsDict;
+  products: ProductsDict;
   palatability: PalatabilityDict;
+  stories: StoriesDict;
+  simulator: SimulatorDict;
+  faq: FaqDict;
   consultation: ConsultationDict;
   footer: FooterDict;
-  stories: StoriesDict;
-  solution: SolutionDict;
-  impact: ImpactDict;
-  challenges: ChallengesDict;
+  legal: LegalDict;
 }
 
 export const dictionaries: Record<Locale, Dictionary> = {
   en: {
     meta: {
-      title: 'HiFeed - Sustainable Cattle Farming Revolution',
-      description: "Transform your cattle operation with HiFeed's revolutionary complete feed pellets. Reduce emissions by 50%, cut costs by 30%, and lead the sustainable farming revolution.",
-      ogImageAlt: 'HiFeed - Sustainable Cattle Farming',
+      title: 'HiFeed | Complete Cattle Feed Pellets, Concentrate & Silage',
+      description:
+        'Ready-to-serve cattle feed pellets, green concentrate, and fermented silage from HiFeed. Cut feed costs up to 30%, save 5 hours daily, and lower methane.',
+      ogImageAlt: 'HiFeed Complete Feed Pellets KOPT 1-1 for modern cattle farming',
     },
     nav: {
-      challenges: 'Challenges',
-      solution: 'Solution',
-      benefits: "Benefits",
-      palatability: 'Palatability',
+      products: 'Products',
+      highlights: 'Why HiFeed',
+      proof: 'Proof',
       stories: 'Stories',
-      careers: 'Careers',
-      consultationCta: 'Free Consultation',
+      contact: 'Contact',
+      orderCta: 'Order Sample',
       language: 'Language',
-      investorsCta: 'View MRV Report →',
+      skipToContent: 'Skip to main content',
     },
     hero: {
-      badge: 'Revolutionary Farming Technology',
-      title: 'Future of {highlight} Farming',
-      highlight: 'Cattle',
-      subtitle: 'Net-Zero. Profitable. Sustainable.',
-      description: "Transform your cattle operation with HiFeed's revolutionary complete feed pellets. Reduce emissions by 50%, cut costs by 30%, and lead the sustainable farming revolution.",
-      primaryCta: 'Start Your Transformation →',
-      secondaryCta: 'Discover How',
+      title: 'Complete Feed. {highlight}',
+      highlight: 'Better Margin.',
+      subtitle:
+        'Ready-to-serve pellets and silage for beef and dairy cattle. Cut costs 30%, skip forage prep, lower methane 50%.',
+      primaryCta: 'Order Sample',
+      secondaryCta: 'Explore Products',
+      imageAlt: 'HiFeed Complete Feed Pellets KOPT 1-1 50 kg sack with dark-green feed pellets',
     },
-    benefits: {
-      badge: 'Transformative Benefits',
-      titleA: "Unlock Your Farm's",
-      titleB: 'Potential',
-      subtitle: 'Experience revolutionary improvements across every aspect of your cattle operation',
-      items: [
-        { emoji: '⚡', title: 'Effortless Operations', description: 'Eliminate 4-6 hours of daily manual feed preparation. Ready-to-use pellets streamline your entire feeding process.' },
-        { emoji: '😋', title: 'Superior Palatability', description: 'Soft, aromatic pellets increase feed intake by 25%, improving cattle satisfaction and overall health outcomes.' },
-        { emoji: '💰', title: 'Dramatic Cost Reduction', description: 'Cut feed costs by 30% through optimized nutrition density and elimination of expensive supplements.' },
-        { emoji: '🚚', title: 'Logistics Optimization', description: 'Reduce transport and storage costs by 40% with compact, lightweight pellet format.' },
-        { emoji: '📊', title: 'Data-Driven Insights', description: 'Real-time monitoring and analytics for optimized feeding schedules and health tracking.' },
-        { emoji: '🌱', title: 'Net-Zero Achievement', description: 'Produce fully traceable, carbon-neutral cattle that meet future sustainability standards and premium market demands.' }
-      ]
+    highlights: {
+      headingLine1: 'One formula.',
+      headingLine2: 'All they need.',
+      body: 'Balanced nutrition compressed into crisp, aromatic pellets that cattle finish eagerly without hours of cutting and mixing.',
+      cta: 'Request Sample',
+      imageAlt: 'Brushed steel scoop overflowing with dark-green HiFeed cattle feed pellets',
+      callouts: [
+        { id: 'ready', line1: 'Ready to serve', line2: 'zero daily prep' },
+        { id: 'cost', line1: 'Cut feed cost', line2: 'up to 30%' },
+        { id: 'methane', line1: 'Up to 50%', line2: 'less methane' },
+        { id: 'taste', line1: 'Crisp aroma', line2: 'high intake' },
+      ],
+    },
+    products: {
+      title: 'HiFeed Product Line',
+      subtitle: 'Pick the right feed format for your barn and growth target.',
+      catalog: [
+        {
+          id: 'complete_pellet',
+          name: 'Complete Feed Pellet',
+          code: 'KOPT 1-1',
+          tag: 'Beef & Dairy Cattle',
+          spec1: 'All-in-one ready to feed',
+          spec2: '50 kg woven sack',
+          cta: 'Order Sample',
+          imageAlt: 'HiFeed Complete Feed Pellets KOPT 1-1 50 kg sack with pellets',
+        },
+        {
+          id: 'green_concentrate',
+          name: 'Green Concentrate Pellet',
+          code: 'Pellet GC',
+          tag: 'Fattening & Milk Yield',
+          spec1: 'Dense protein & energy',
+          spec2: 'High feed efficiency',
+          cta: 'Order Sample',
+          imageAlt: 'HiFeed Green Concentrate Pellet 50 kg sack with dense pellets',
+        },
+        {
+          id: 'silage',
+          name: 'Fermented Silage',
+          code: 'Silage',
+          tag: 'Year-Round Forage Stock',
+          spec1: 'Hygienic anaerobic pack',
+          spec2: 'Consistent moisture',
+          cta: 'Order Sample',
+          imageAlt: 'HiFeed Fermented Silage sealed pack with chopped golden-green forage',
+        },
+      ],
+      perks: [
+        { icon: 'clock', title: 'Save 5 Hours', desc: 'Pour straight into troughs.' },
+        { icon: 'trending-down', title: '30% Lower Cost', desc: 'No extra supplements needed.' },
+        { icon: 'leaf', title: '50% Less Methane', desc: 'Cleaner rumen digestion.' },
+        { icon: 'truck', title: 'Reliable Supply', desc: 'Year-round barn delivery.' },
+      ],
     },
     palatability: {
-      badge: 'Cattle Love It',
-      title: 'They Love HiFeed Pellets',
-      subtitle: 'See how our feed boosts appetite and consistency',
-      description: 'Our pellets are crafted for taste and nutrition. Watch how cattle enjoy HiFeed and finish their feed with enthusiasm.',
+      title: 'Cattle Love It Immediately.',
+      subtitle: 'See how herds respond at real feeding time.',
+      videoCaption: 'Beef cattle eating HiFeed dark-green complete pellets eagerly.',
+      fieldPhotoCaption: 'Real HiFeed pellets in hand, barn trough, and KOPT 1-1 50 kg sack.',
+    },
+    stories: {
+      title: 'Real Farmers, Real Results.',
+      quote:
+        'Feed costs dropped 35%, my cattle finish every scoop eagerly, and I save 5 hours of farm work every single day.',
+      farmerName: 'Pak Karim',
+      farmerDesc: 'Cattle Farmer, West Java',
+      partnersLabel: 'Trusted by agritech & industry partners',
+    },
+    simulator: {
+      title: 'Estimate Your Farm Savings',
+      subtitle: 'Slide your herd size and daily spend for a quick benchmark.',
+      herdLabel: 'Herd Size',
+      herdUnit: 'cattle',
+      costLabel: 'Current Feed Spend / Head / Day',
+      costUnit: 'IDR',
+      hoursLabel: 'Daily Feed Prep Time',
+      hoursUnit: 'hrs/day',
+      monthlySavingsLabel: 'Est. Monthly Savings (30%)',
+      hoursSavedLabel: 'Labor Saved / Month',
+      hoursUnitShort: 'hrs',
+      sacksLabel: 'Est. Monthly Volume',
+      sacksUnit: 'sacks (50 kg)',
+      cta: 'Send Estimate & Order Sample',
+      disclaimer: 'Indicative estimate based on 30% target savings and 3 kg/head/day baseline.',
+    },
+    faq: {
+      title: 'Quick Questions',
+      questions: [
+        {
+          question: 'How fast do cattle adapt to HiFeed pellets?',
+          answer:
+            'Most herds adapt within 3 to 7 days by gradually mixing HiFeed pellets with existing forage before moving to full rations.',
+        },
+        {
+          question: 'Do I still need to cut grass when using Complete Feed Pellet (KOPT 1-1)?',
+          answer:
+            'No. KOPT 1-1 already combines forage fiber, energy, and minerals in one ready-to-serve pellet.',
+        },
+        {
+          question: 'Can feedlots, cooperatives, or enterprises order at scale?',
+          answer:
+            'Yes. We supply regular 50 kg sack shipments for farms, cooperatives, and commercial feedlots across Indonesia.',
+        },
+      ],
     },
     consultation: {
-      title: 'Free Consultation',
-      name: 'Name*',
-      whatsapp: 'WhatsApp Number*',
-      farmName: 'Farm Name*',
-      location: 'Location*',
-      herdSize: 'Herd Size (number of cattle) (optional)',
-      feedType: 'Current Feed Type (optional)',
-      dailyFeed: 'Daily Feed Intake per Cow (kg) (optional)',
-      submit: 'Contact Sales via WhatsApp',
-      requiredAlert: 'Please fill in all required fields.'
+      title: 'Order Sample or Collaborate',
+      subtitle: 'Tell us your herd size or partnership goal. Fast response via WhatsApp.',
+      tabBuy: 'Order Sample / Feed',
+      tabCollaborate: 'Partner & Collaborate',
+      name: 'Full Name',
+      whatsapp: 'WhatsApp Number',
+      email: 'Work Email',
+      farmName: 'Farm Name',
+      organization: 'Company / Cooperative',
+      location: 'City / Region',
+      productInterest: 'Product Interest',
+      herdSize: 'Herd Size (optional)',
+      dailyFeed: 'Daily Feed / Cow in kg (optional)',
+      partnershipType: 'Collaboration Focus',
+      partnershipFeedlot: 'Feedlot & Commercial Supply',
+      partnershipCooperative: 'Cooperative & Distribution',
+      partnershipSustainability: 'Low-Emission Supply Chain',
+      partnershipResearch: 'R&D or Strategic Investment',
+      partnershipOther: 'Other Partnership',
+      message: 'Notes (optional)',
+      submitBuy: 'Send & Chat on WhatsApp',
+      submitCollaborate: 'Request Partnership Call',
+      submitting: 'Sending...',
+      directWaLabel: 'Chat WhatsApp Directly',
+      successTitle: 'Inquiry Received',
+      successDesc: 'Our team has received your request. Continue directly on WhatsApp for faster service.',
+      openWhatsapp: 'Open WhatsApp Chat',
+      resetForm: 'Send Another Inquiry',
+      genericError: 'Unable to submit right now. Please retry or chat with us directly on WhatsApp.',
+      requiredAlert: 'Please complete the highlighted fields.',
     },
     footer: {
-      about: 'Pioneering the future of sustainable cattle farming through revolutionary feed technology. Transforming agriculture for a net-zero world.',
-      addressTitle: 'HiFeed',
+      about: 'Modern cattle nutrition: complete pellets, green concentrate, and fermented silage built for profitable, low-emission farms.',
       company: 'FeedX Pte Ltd',
       address: '33A Pagoda St, Singapore 059192',
       copyright: 'All rights reserved.',
-      solutionsMenu: 'Solutions',
-      feedTech: 'Feed Technology',
-      costReduction: 'Cost Reduction',
-      carbonImpact: 'Carbon Impact',
-      successStories: 'Success Stories',
+      productsMenu: 'Products',
+      completePellet: 'Complete Feed Pellet',
+      greenConcentrate: 'Green Concentrate',
+      silage: 'Fermented Silage',
+      calculator: 'Savings Calculator',
       supportMenu: 'Support',
       privacyPolicy: 'Privacy Policy',
       termsOfService: 'Terms of Service',
       contact: 'Contact',
-      partnersTitle: 'Partners',
-      partnersDesc: 'Trusted by forward-thinking sustainability and agri-innovation partners',
     },
-    impact: {
-      badge: 'Global Impact',
-      titleA: 'Transforming Agriculture',
-      titleB: 'Worldwide',
-      subtitle: 'Leading the global transition to net-zero agriculture, empowering farmers to thrive in a sustainable future.',
-      missionTitle: 'Our Mission',
-      missionDesc: 'Revolutionizing cattle farming through carbon-negative feed solutions that deliver superior profitability while healing our planet.',
-      visionTitle: 'Our Vision',
-      visionDesc: 'Leading the global transition to net-zero agriculture, empowering farmers to thrive in a sustainable future.',
-      stats: [
-        { value: '50%', label: 'Emission Reduction' },
-        { value: '30%', label: 'Cost Savings' },
-        { value: '100%', label: 'Carbon Traceable' },
-        { value: '25%', label: 'Time Savings' },
-      ],
-    },
-    challenges: {
-      badge: 'Industry Challenges',
-      titleA: 'Breaking Through',
-      titleB: 'Barriers',
-      subtitle: 'Understand the biggest hurdles in modern cattle farming',
-      card1Title: 'Escalating Feed Costs',
-      card1Desc: 'Feed expenses consuming 60-70% of operational costs, with prices rising 15-20% annually, crushing profit margins.',
-      card2Title: 'Labor-Intensive Operations',
-      card2Desc: 'Manual feed preparation consuming 4-6 hours daily, increasing labor costs and reducing operational efficiency.',
-      card3Title: 'Supply Chain Disruptions',
-      card3Desc: 'Seasonal feed shortages and supply chain volatility causing 20-30% production losses during critical periods.',
-      card4Title: 'Environmental Pressure',
-      card4Desc: 'Increasing regulations on methane emissions and carbon footprint threatening long-term viability.',
-    },
-    stories: {
-      badge: 'Success Stories',
-      titleA: 'Real Farmers,',
-      titleB: 'Real Results',
-      subtitle: 'Discover how HiFeed is transforming cattle operations across Indonesia',
-      quote: 'HiFeed has completely transformed my operation. My cattle are healthier, feed costs dropped by 35%, and the convenience is incredible. The animals clearly prefer these pellets, and I’m saving 5 hours daily on feed preparation. This is the future of farming.',
-      farmerName: 'Karim',
-      farmerDesc: 'Progressive Cattle Farmer, West Java',
-    },
-    solution: {
-      badge: 'Revolutionary Solution',
-      titleA: 'The',
-      titleB: 'HiFeed Revolution',
-      card1Title: 'Carbon-Negative Innovation',
-      card1Desc: 'Revolutionary complete feed pellets engineered to reduce enteric fermentation by 50% while actively capturing carbon through our cultivation process.',
-      card2Title: 'Smart Nutrition Technology',
-      card2Desc: 'AI-optimized nutrient profiles delivering superior palatability and health outcomes while enabling traceable net-zero cattle production.',
-      card3Title: 'Seamless Integration',
-      card3Desc: 'Plug-and-play solution that transforms your existing operation into a sustainable, profitable, and future-ready farming enterprise.',
-      svgLabel1: 'Carbon Insetting',
-      svgLabel2: 'Smart Cultivation',
-      svgLabel3: 'Nutrient Optimization',
-      svgLabel4: '50% Less Emissions',
-      svgLabel5: '30% Cost Reduction',
-      svgLabel6: 'Net-Zero Cattle',
+    legal: {
+      privacyTitle: 'Privacy Policy',
+      privacyUpdated: 'Last updated: December 2026',
+      privacyIntro:
+        'HiFeed (PT HiFeed Climate Tech Ventures / FeedX Pte Ltd) respects your privacy and collects only the details needed to respond to your feed sample or partnership request.',
+      privacyDataTitle: 'Information We Collect',
+      privacyDataBody:
+        'When you submit a consultation form, we receive your name, WhatsApp number, optional email, farm or company name, location, and optional herd parameters. We use anonymized analytics without storing personal phone numbers or emails in tracking events.',
+      privacyUseTitle: 'How We Use Information',
+      privacyUseBody:
+        'Your inquiry is routed internally to our sales or partnership team solely to provide feed quotes, sample logistics, or collaboration responses. We never sell personal data to third parties.',
+      privacyContactTitle: 'Data Requests',
+      privacyContactBody:
+        'To update or delete your submitted inquiry details, email contact@hifeed.co.',
+      termsTitle: 'Terms of Service',
+      termsUpdated: 'Last updated: December 2026',
+      termsIntro:
+        'By using hifeed.co, you agree to these terms governing informational content, feed calculators, and commercial inquiries.',
+      termsEstimatesTitle: 'Savings Estimates',
+      termsEstimatesBody:
+        'Calculator outputs are indicative estimates based on typical farm benchmarks. Actual cost savings and animal performance depend on breed, barn management, and feeding consistency.',
+      termsSupplyTitle: 'Supply & Commercial Agreements',
+      termsSupplyBody:
+        'Commercial pricing, minimum orders, delivery schedules, and trial terms are confirmed separately via formal quotation from PT HiFeed Climate Tech Ventures or FeedX Pte Ltd.',
+      backHome: 'Back to HiFeed Home',
     },
   },
   id: {
     meta: {
-      title: 'HiFeed - Revolusi Peternakan Sapi Berkelanjutan',
-      description: 'HiFeed adalah pelopor solusi peternakan sapi berkelanjutan, memungkinkan peternak meningkatkan performa pakan sekaligus mengurangi emisi karbon.',
-      ogImageAlt: 'HiFeed - Peternakan Sapi Berkelanjutan',
+      title: 'HiFeed | Pelet Pakan Sapi Lengkap, Green Concentrate & Silase',
+      description:
+        'Pakan sapi modern siap saji dari HiFeed: Complete Feed Pellet KOPT 1-1, Green Concentrate, dan Silase. Hemat biaya 30%, tanpa ngarit, metana turun 50%.',
+      ogImageAlt: 'Pelet Pakan Sapi Lengkap HiFeed KOPT 1-1 untuk peternakan modern',
     },
     nav: {
-      challenges: 'Tantangan',
-      solution: 'Solusi',
-      benefits: 'Manfaat',
-      palatability: 'Kecocokan Pakan',
-      stories: 'Kisah',
-      careers: 'Karir',
-      consultationCta: 'Konsultasi Gratis',
+      products: 'Produk',
+      highlights: 'Keunggulan',
+      proof: 'Bukti',
+      stories: 'Cerita',
+      contact: 'Kontak',
+      orderCta: 'Pesan Sample',
       language: 'Bahasa',
-      investorsCta: 'Lihat Laporan MRV →',
+      skipToContent: 'Langsung ke konten utama',
     },
     hero: {
-      badge: 'Teknologi Peternakan Revolusioner',
-      title: 'Masa Depan {highlight} Modern',
-      highlight: 'Peternakan Sapi',
-      subtitle: 'Net-Zero. Menguntungkan. Berkelanjutan.',
-      description: 'Ubah operasional peternakan Anda dengan pelet pakan lengkap HiFeed. Kurangi emisi hingga 50%, hemat biaya 30%, dan pimpin revolusi peternakan berkelanjutan.',
-      primaryCta: 'Mulai Transformasi Anda →',
-      secondaryCta: 'Pelajari Caranya',
+      title: 'Pakan Lengkap. {highlight}',
+      highlight: 'Untung Lebih Besar.',
+      subtitle:
+        'Pelet & silase siap saji untuk sapi potong dan perah. Hemat biaya 30%, tanpa ngarit, metana -50%.',
+      primaryCta: 'Pesan Sample',
+      secondaryCta: 'Lihat Produk',
+      imageAlt: 'Karung 50 kg HiFeed Complete Feed Pellets KOPT 1-1 dengan tumpukan pelet hijau tua',
     },
-    benefits: {
-      badge: 'Manfaat Transformasional',
-      titleA: 'Maksimalkan',
-      titleB: 'Potensi Peternakan Anda',
-      subtitle: 'Rasakan peningkatan revolusioner di setiap aspek operasional ternak Anda',
-      items: [
-        { emoji: '⚡', title: 'Operasional Efisien', description: 'Hilangkan 4–6 jam persiapan pakan manual harian. Pelet siap pakai menyederhanakan proses pemberian pakan.' },
-        { emoji: '😋', title: 'Sangat Disukai Ternak', description: 'Pelet lembut dan aromatik meningkatkan konsumsi pakan hingga 25%.' },
-        { emoji: '💰', title: 'Hemat Biaya', description: 'Hemat biaya pakan hingga 30% lewat kepadatan nutrisi optimal dan tanpa suplemen mahal.' },
-        { emoji: '🚚', title: 'Logistik Optimal', description: 'Kurangi biaya transportasi dan penyimpanan hingga 40% dengan format pelet yang ringkas.' },
-        { emoji: '📊', title: 'Berbasis Data', description: 'Pemantauan dan analitik untuk jadwal pakan dan kesehatan yang optimal.' },
-        { emoji: '🌱', title: 'Menuju Net-Zero', description: 'Hasilkan ternak netral karbon yang dapat ditelusuri dan memenuhi standar keberlanjutan.' }
-      ]
+    highlights: {
+      headingLine1: 'Satu pakan.',
+      headingLine2: 'Semua cukup.',
+      body: 'Nutrisi seimbang dalam bentuk pelet renyah beraroma segar yang langsung disukai ternak, tanpa ngarit dan campur pakan setiap hari.',
+      cta: 'Coba Sample',
+      imageAlt: 'Sekop stainless penuh pelet pakan sapi hijau tua HiFeed',
+      callouts: [
+        { id: 'ready', line1: 'Siap saji', line2: 'tanpa ngarit' },
+        { id: 'cost', line1: 'Hemat biaya', line2: 'hingga 30%' },
+        { id: 'methane', line1: 'Emisi metana', line2: 'turun 50%' },
+        { id: 'taste', line1: 'Aroma segar', line2: 'disukai ternak' },
+      ],
+    },
+    products: {
+      title: 'Produk Pakan HiFeed',
+      subtitle: 'Tiga pilihan pakan praktis untuk produktivitas kandang yang stabil.',
+      catalog: [
+        {
+          id: 'complete_pellet',
+          name: 'Complete Feed Pellet',
+          code: 'KOPT 1-1',
+          tag: 'Sapi Potong & Perah',
+          spec1: 'Pakan lengkap siap saji',
+          spec2: 'Kemasan karung 50 kg',
+          cta: 'Pesan Sample',
+          imageAlt: 'Karung 50 kg HiFeed Complete Feed Pellets KOPT 1-1 dengan pelet',
+        },
+        {
+          id: 'green_concentrate',
+          name: 'Green Concentrate Pellet',
+          code: 'Pellet GC',
+          tag: 'Penggemukan & Susu',
+          spec1: 'Padat protein & energi',
+          spec2: 'Efisiensi bobot tinggi',
+          cta: 'Pesan Sample',
+          imageAlt: 'Karung 50 kg HiFeed Green Concentrate Pellet dengan pelet padat',
+        },
+        {
+          id: 'silage',
+          name: 'Fermented Silage',
+          code: 'Silase',
+          tag: 'Stok Hijauan Stabil',
+          spec1: 'Fermentasi higienis',
+          spec2: 'Awet lintas musim',
+          cta: 'Pesan Sample',
+          imageAlt: 'Kemasan HiFeed Fermented Silage dengan cacahan silase hijauan segar',
+        },
+      ],
+      perks: [
+        { icon: 'clock', title: 'Hemat 5 Jam', desc: 'Langsung tuang ke palung.' },
+        { icon: 'trending-down', title: 'Hemat Biaya 30%', desc: 'Tanpa suplemen tambahan.' },
+        { icon: 'leaf', title: 'Metana -50%', desc: 'Pencernaan rumen lebih efisien.' },
+        { icon: 'truck', title: 'Pasokan Stabil', desc: 'Stok siap kirim sepanjang tahun.' },
+      ],
     },
     palatability: {
-      badge: 'Ternak Suka!',
-      title: 'Ternak Doyan Pakan HiFeed',
-      subtitle: 'Lihat bagaimana pakan kami meningkatkan nafsu makan dan konsistensi',
-      description: 'Pelet kami dibuat untuk rasa dan nutrisi. Saksikan bagaimana ternak menikmati HiFeed dan menghabiskan pakannya dengan lahap.',
+      title: 'Ternak Langsung Lahap.',
+      subtitle: 'Lihat sendiri respons sapi di kandang saat jam makan.',
+      videoCaption: 'Sapi potong makan pelet pakan lengkap HiFeed dengan lahap.',
+      fieldPhotoCaption: 'Foto asli pelet HiFeed di tangan, palung kandang, dan karung 50 kg KOPT 1-1.',
+    },
+    stories: {
+      title: 'Peternak Nyata, Hasil Nyata.',
+      quote:
+        'Biaya pakan turun 35%, sapi makin sehat dan lahap, saya juga hemat 5 jam kerja setiap hari.',
+      farmerName: 'Pak Karim',
+      farmerDesc: 'Peternak Sapi, Jawa Barat',
+      partnersLabel: 'Dipercaya mitra agrikultur & inovasi',
+    },
+    simulator: {
+      title: 'Hitung Penghematan Kandang',
+      subtitle: 'Geser populasi sapi dan biaya pakan harian Anda untuk estimasi cepat.',
+      herdLabel: 'Populasi Ternak',
+      herdUnit: 'ekor',
+      costLabel: 'Biaya Pakan Saat Ini / Ekor / Hari',
+      costUnit: 'Rp',
+      hoursLabel: 'Waktu Ngarit & Racik Harian',
+      hoursUnit: 'jam/hari',
+      monthlySavingsLabel: 'Estimasi Hemat / Bulan (30%)',
+      hoursSavedLabel: 'Waktu Dihemat / Bulan',
+      hoursUnitShort: 'jam',
+      sacksLabel: 'Estimasi Kebutuhan / Bulan',
+      sacksUnit: 'karung (50 kg)',
+      cta: 'Kirim Estimasi & Pesan Sample',
+      disclaimer: 'Estimasi indikatif berbasis target hemat 30% dan kebutuhan rata-rata 3 kg/ekor/hari.',
+    },
+    faq: {
+      title: 'Pertanyaan Umum',
+      questions: [
+        {
+          question: 'Berapa lama sapi beradaptasi dengan pelet HiFeed?',
+          answer:
+            'Umumnya 3 sampai 7 hari dengan mencampurkan pelet secara bertahap bersama pakan lama hingga sapi beralih penuh.',
+        },
+        {
+          question: 'Apakah masih perlu ngarit rumput kalau pakai Complete Feed Pellet (KOPT 1-1)?',
+          answer:
+            'Tidak perlu. KOPT 1-1 sudah berisi serat hijauan, energi, dan mineral seimbang dalam satu pelet siap saji.',
+        },
+        {
+          question: 'Apakah melayani pengiriman rutin untuk feedlot atau koperasi?',
+          answer:
+            'Ya. Kami melayani pengiriman rutin kemasan karung 50 kg untuk peternakan mandiri, koperasi, hingga feedlot komersial.',
+        },
+      ],
     },
     consultation: {
-      title: 'Konsultasi Gratis',
-      name: 'Nama*',
-      whatsapp: 'Nomor WA*',
-      farmName: 'Nama Peternakan*',
-      location: 'Lokasi*',
-      herdSize: 'Populasi Ternak (opsional)',
-      feedType: 'Jenis Pakan yang Digunakan (opsional)',
-      dailyFeed: 'Konsumsi Pakan per Hari per Sapi (kg) (opsional)',
-      submit: 'Hubungi Sales via WhatsApp',
-      requiredAlert: 'Mohon lengkapi semua field yang wajib.'
+      title: 'Pesan Sample atau Kolaborasi',
+      subtitle: 'Isi kebutuhan kandang atau rencana kemitraan Anda. Respon cepat via WhatsApp.',
+      tabBuy: 'Pesan Sample / Pakan',
+      tabCollaborate: 'Kolaborasi & Mitra',
+      name: 'Nama Lengkap',
+      whatsapp: 'Nomor WhatsApp',
+      email: 'Email Kerja',
+      farmName: 'Nama Peternakan',
+      organization: 'Perusahaan / Koperasi',
+      location: 'Kota / Kabupaten',
+      productInterest: 'Produk Diminati',
+      herdSize: 'Jumlah Sapi (opsional)',
+      dailyFeed: 'Pakan Harian / Ekor dalam kg (opsional)',
+      partnershipType: 'Bidang Kolaborasi',
+      partnershipFeedlot: 'Pasokan Feedlot & Komersial',
+      partnershipCooperative: 'Koperasi & Distribusi',
+      partnershipSustainability: 'Rantai Pasok Rendah Emisi',
+      partnershipResearch: 'Riset & Investasi Strategis',
+      partnershipOther: 'Kemitraan Lainnya',
+      message: 'Catatan (opsional)',
+      submitBuy: 'Kirim & Chat via WhatsApp',
+      submitCollaborate: 'Ajukan Jadwal Kolaborasi',
+      submitting: 'Mengirim...',
+      directWaLabel: 'Chat WhatsApp Langsung',
+      successTitle: 'Permintaan Terkirim',
+      successDesc: 'Tim kami sudah menerima pesan Anda. Lanjutkan chat via WhatsApp agar langsung diproses.',
+      openWhatsapp: 'Buka Chat WhatsApp',
+      resetForm: 'Kirim Permintaan Lain',
+      genericError: 'Gagal mengirim sekarang. Silakan coba lagi atau langsung hubungi kami via WhatsApp.',
+      requiredAlert: 'Mohon lengkapi kolom yang ditandai.',
     },
     footer: {
-      about: 'Pelopor masa depan peternakan sapi berkelanjutan melalui teknologi pakan revolusioner. Mengubah peternakan menuju net-zero.',
-      addressTitle: 'HiFeed',
+      about: 'Nutrisi ternak modern: pelet pakan lengkap, green concentrate, dan silase untuk peternakan yang lebih hemat dan rendah emisi.',
       company: 'PT HiFeed Climate Tech Ventures',
       address: 'Jl. K.H. Ahmad Dahlan No. 20, Malabar, Lengkong, Bandung, Jawa Barat 40262',
       copyright: 'Hak cipta dilindungi.',
-      solutionsMenu: 'Solusi',
-      feedTech: 'Teknologi Pakan',
-      costReduction: 'Hemat Biaya',
-      carbonImpact: 'Dampak Karbon',
-      successStories: 'Kisah Sukses',
+      productsMenu: 'Produk',
+      completePellet: 'Complete Feed Pellet',
+      greenConcentrate: 'Green Concentrate',
+      silage: 'Fermented Silage',
+      calculator: 'Kalkulator Hemat',
       supportMenu: 'Dukungan',
       privacyPolicy: 'Kebijakan Privasi',
       termsOfService: 'Syarat Layanan',
       contact: 'Kontak',
-      partnersTitle: 'Mitra',
-      partnersDesc: 'Dipercaya oleh mitra inovasi agrikultur dan keberlanjutan terdepan',
     },
-    impact: {
-      badge: 'Dampak Global',
-      titleA: 'Transformasi Peternakan',
-      titleB: 'Global',
-      subtitle: 'Memimpin transisi global menuju peternakan net-zero, memberdayakan peternak untuk masa depan berkelanjutan.',
-      missionTitle: 'Misi Kami',
-      missionDesc: 'Merevolusi peternakan sapi melalui solusi pakan karbon-negatif yang memberikan profitabilitas unggul sekaligus memulihkan bumi.',
-      visionTitle: 'Visi Kami',
-      visionDesc: 'Memimpin transisi global menuju peternakan net-zero, memberdayakan peternak untuk masa depan berkelanjutan.',
-      stats: [
-        { value: '50%', label: 'Pengurangan Emisi' },
-        { value: '30%', label: 'Penghematan Biaya' },
-        { value: '100%', label: 'Karbon Terlacak' },
-        { value: '25%', label: 'Hemat Waktu' },
-      ],
+    legal: {
+      privacyTitle: 'Kebijakan Privasi',
+      privacyUpdated: 'Terakhir diperbarui: Desember 2026',
+      privacyIntro:
+        'HiFeed (PT HiFeed Climate Tech Ventures / FeedX Pte Ltd) menghargai privasi Anda dan hanya mengumpulkan data yang dibutuhkan untuk menanggapi permintaan sample pakan atau kolaborasi.',
+      privacyDataTitle: 'Data yang Kami Kumpulkan',
+      privacyDataBody:
+        'Saat Anda mengisi formulir, kami menerima nama, nomor WhatsApp, email opsional, nama peternakan atau perusahaan, lokasi, dan informasi ternak opsional. Analitik situs kami tidak menyimpan nomor WA atau email pribadi.',
+      privacyUseTitle: 'Penggunaan Data',
+      privacyUseBody:
+        'Data Anda diteruskan ke tim sales atau kemitraan HiFeed semata untuk memproses pengiriman sample, penawaran pakan, atau diskusi kerja sama. Kami tidak pernah menjual data pribadi ke pihak ketiga.',
+      privacyContactTitle: 'Permintaan Penghapusan Data',
+      privacyContactBody:
+        'Untuk memperbarui atau menghapus data yang pernah dikirim, hubungi contact@hifeed.co.',
+      termsTitle: 'Syarat Layanan',
+      termsUpdated: 'Terakhir diperbarui: Desember 2026',
+      termsIntro:
+        'Dengan mengakses hifeed.co, Anda menyetujui syarat penggunaan informasi produk, kalkulator estimasi, dan formulir pemesanan kami.',
+      termsEstimatesTitle: 'Estimasi Penghematan',
+      termsEstimatesBody:
+        'Angka pada kalkulator bersifat indikatif berdasarkan rata-rata lapangan. Hasil aktual bergantung pada jenis ternak, manajemen kandang, dan konsistensi pemberian pakan.',
+      termsSupplyTitle: 'Pasokan & Kerja Sama',
+      termsSupplyBody:
+        'Harga resmi, jumlah minimum pesanan, dan jadwal pengiriman dikonfirmasi terpisah melalui penawaran resmi dari PT HiFeed Climate Tech Ventures atau FeedX Pte Ltd.',
+      backHome: 'Kembali ke Beranda HiFeed',
     },
-    challenges: {
-      badge: 'Tantangan Industri',
-      titleA: 'Menembus',
-      titleB: 'Batasan',
-      subtitle: 'Pahami tantangan terbesar dalam peternakan sapi modern',
-      card1Title: 'Biaya Pakan Meningkat',
-      card1Desc: 'Biaya pakan menghabiskan 60-70% dari operasional, dengan harga naik 15-20% per tahun, menekan margin keuntungan.',
-      card2Title: 'Operasi Padat Karya',
-      card2Desc: 'Persiapan pakan manual memakan waktu 4-6 jam per hari, meningkatkan biaya tenaga kerja dan menurunkan efisiensi.',
-      card3Title: 'Gangguan Rantai Pasok',
-      card3Desc: 'Kelangkaan pakan musiman dan volatilitas rantai pasok menyebabkan kerugian produksi 20-30% di periode kritis.',
-      card4Title: 'Tekanan Lingkungan',
-      card4Desc: 'Regulasi emisi metana dan jejak karbon yang meningkat mengancam keberlanjutan jangka panjang.',
-    },
-    stories: {
-      badge: 'Kisah Sukses',
-      titleA: 'Peternak Asli,',
-      titleB: 'Hasil Nyata',
-      subtitle: 'Temukan bagaimana HiFeed mengubah operasional peternakan di Indonesia',
-      quote: 'HiFeed benar-benar mengubah usaha saya. Sapi lebih sehat, biaya pakan turun 35%, dan sangat praktis. Ternak jelas lebih suka pelet ini, dan saya hemat 5 jam kerja harian. Inilah masa depan peternakan.',
-      farmerName: 'Karim',
-      farmerDesc: 'Peternak Sapi Modern, Jawa Barat',
-    },
-    solution: {
-      badge: 'Solusi Revolusioner',
-      titleA: 'Revolusi',
-      titleB: 'HiFeed',
-      card1Title: 'Inovasi Karbon-Negatif',
-      card1Desc: 'Pelet pakan revolusioner yang dirancang untuk mengurangi fermentasi enterik hingga 50% dan aktif menyerap karbon melalui proses budidaya kami.',
-      card2Title: 'Teknologi Nutrisi Cerdas',
-      card2Desc: 'Profil nutrisi dioptimalkan AI, meningkatkan nafsu makan dan kesehatan, serta memungkinkan produksi ternak net-zero yang dapat ditelusuri.',
-      card3Title: 'Integrasi Mudah',
-      card3Desc: 'Solusi plug-and-play yang mengubah operasional Anda menjadi usaha berkelanjutan, menguntungkan, dan siap masa depan.',
-      svgLabel1: 'Karbon Insetting',
-      svgLabel2: 'Budidaya Cerdas',
-      svgLabel3: 'Optimasi Nutrisi',
-      svgLabel4: 'Emisi 50% Lebih Rendah',
-      svgLabel5: 'Hemat Biaya 30%',
-      svgLabel6: 'Ternak Net-Zero',
-    },
-  }
+  },
 };

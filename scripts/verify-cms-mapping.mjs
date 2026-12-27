@@ -17,13 +17,13 @@ assert.deepEqual(mergeContent(dictionaries.en, null), dictionaries.en, 'null doc
 // 3. Field yang diisi menang, field kosong jatuh ke bawaan.
 const merged = mergeContent(dictionaries.id, {
   hero: { title: 'Judul Baru {highlight}', subtitle: '   ' },
-  benefits: { items: [{ title: 'Manfaat Baru' }] },
+  products: { catalog: [{ name: 'Produk Baru' }] },
 });
 assert.equal(merged.hero.title, 'Judul Baru {highlight}');
 assert.equal(merged.hero.subtitle, dictionaries.id.hero.subtitle, 'blank string falls back');
-assert.equal(merged.benefits.items.length, 1, 'CMS controls list length');
-assert.equal(merged.benefits.items[0].title, 'Manfaat Baru');
-assert.equal(merged.benefits.items[0].description, dictionaries.id.benefits.items[0].description, 'missing item field falls back');
+assert.equal(merged.products.catalog.length, 1, 'CMS controls list length');
+assert.equal(merged.products.catalog[0].name, 'Produk Baru');
+assert.equal(merged.products.catalog[0].spec1, dictionaries.id.products.catalog[0].spec1, 'missing item field falls back');
 
 // 4. Setiap teks punya versi ID (kalau tidak, editor akan melihat field kosong).
 const missing = [];

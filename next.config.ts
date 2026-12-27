@@ -1,31 +1,38 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // Enable static exports for better performance
   output: 'standalone',
-  
-  // Image optimization
   images: {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: 'cdn.sanity.io',
       },
     ],
   },
-  
-  // Compression
   compress: true,
-  
-  // PoweredByHeader
   poweredByHeader: false,
-  
-  // Generate ETags
   generateEtags: true,
-  
-  // Headers for security and performance
   async headers() {
     return [
+      {
+        source: '/hero-product-seq/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/videos/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000, immutable',
+          },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [
@@ -39,7 +46,11 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Referrer-Policy',
-            value: 'origin-when-cross-origin',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
           },
         ],
       },

@@ -11,8 +11,6 @@ import { dictionaries } from '../src/i18n/dictionaries.ts';
 import { localize } from '../src/sanity/lib/localized.ts';
 import { FALLBACK_AFFILIATE_LINKS } from '../src/sanity/affiliateFallback.ts';
 import { DEFAULT_SETTINGS } from '../src/sanity/siteDefaults.ts';
-import { DEFAULT_CARBON_DATA } from '../src/lib/mrv/carbon.ts';
-import { carbonToSanity } from '../src/sanity/lib/carbonMapping.ts';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
@@ -103,13 +101,6 @@ async function syncLandingPageFields(existing) {
 async function seedSingletons() {
   await client.createIfNotExists({ _id: 'siteSettings', _type: 'siteSettings', ...Object.fromEntries(Object.entries(DEFAULT_SETTINGS).filter(([, v]) => v)) });
   console.log('✓ siteSettings ensured (existing values kept)');
-  const carbonExisting = await client.getDocument('carbonAccounting');
-  if (carbonExisting && !force) {
-    console.log('carbonAccounting already exists — skipped (use --force to overwrite).');
-  } else {
-    await client.createOrReplace({ _id: 'carbonAccounting', _type: 'carbonAccounting', ...carbonToSanity(DEFAULT_CARBON_DATA) });
-    console.log('✓ carbonAccounting written from workbook data');
-  }
 }
 
 async function seedAffiliateLinks() {
