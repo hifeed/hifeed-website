@@ -129,8 +129,9 @@ describe('Blog SEO, Partner Article, Header CTA & Chevron Suite', () => {
           if (post.partner) {
             expect(container.querySelector('img[src="/images/partners/databyte-cloud-logo.webp"]')).not.toBeNull();
             expect(container.querySelector('img[src="/hifeed_logo.png"]')).not.toBeNull();
-            expect(container.querySelector('a[href="https://www.hymilk.com"]')).not.toBeNull();
-            expect(container.querySelector('a[href="https://www.gutjoy.life"]')).not.toBeNull();
+            expect(container.textContent || '').not.toMatch(/\bhymilk\b/i);
+            expect(container.textContent || '').not.toMatch(/\bgutjoy\b/i);
+            expect(container.textContent || '').not.toMatch(/\bsister\b|\bsaudara\b|ekosistem|ecosystem/i);
             const dbLink = container.querySelector(`a[href="${DATABYTE_URL}"]`);
             expect(dbLink).not.toBeNull();
             // Barter link must be followed (no nofollow)
