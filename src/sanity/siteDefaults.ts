@@ -12,7 +12,7 @@ export interface SiteSettings {
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  contactEmail: 'partnership@hifeed.co',
+  contactEmail: 'hello@hifeed.co',
   whatsappNumber: '6285117626252',
   careersUrl: 'https://lifeathifeed.notion.site/Life-at-HiFeed-43e47d221e8d4ff4b22126783533bd87',
   linkedinUrl: 'https://www.linkedin.com/company/hifeedx',
