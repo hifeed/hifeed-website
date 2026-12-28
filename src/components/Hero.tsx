@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useLocale, useTranslations } from '../i18n/LocaleProvider';
 import { canAnimateSequence, isSmallScreen, ScrollSequence } from '../hero/ScrollSequence';
 import { CAMERA, FRAME_COUNT, TIMELINE } from '../hero/sequence-data';
 import { trackEvent } from '../lib/analytics';
+import { HERO_PRIMARY_CTA_ID } from '../lib/heroCta';
 
 const POSTER_SRC = '/images/hero-product-poster.webp';
 
@@ -143,12 +144,13 @@ const Hero: React.FC = () => {
 
               <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
                 <a
+                  id={HERO_PRIMARY_CTA_ID}
                   href="#consultation"
                   onClick={() => trackEvent('cta_click', { locale, location: 'hero_primary' })}
                   className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-full bg-hifeed-cta px-7 py-3 text-sm font-semibold text-white transition-all hover:bg-hifeed-forest active:scale-[0.98] sm:text-base"
                 >
                   <span>{t('primaryCta') as string}</span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                 </a>
 
                 <a

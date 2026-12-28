@@ -6,13 +6,29 @@ import { Menu, X } from 'lucide-react';
 import { useLocale, useMedia, useTranslations } from '../i18n/LocaleProvider';
 import type { Locale } from '../i18n/dictionaries';
 import { trackEvent } from '../lib/analytics';
+import { HEADER_OFFSET_PX, HERO_PRIMARY_CTA_ID } from '../lib/heroCta';
+import { BLOG_UI } from '../content/blog';
 
-const Header: React.FC = () => {
+type HeaderProps = {
+  /**
+   * `home` (default): section links are in-page anchors and the desktop CTA stays hidden while the
+   * hero CTA is on screen. `page` (blog etc.): links point back to the home page and the CTA is always shown.
+   */
+  variant?: 'home' | 'page';
+  /** Path after `/<locale>` used when switching language (e.g. `/blog/pakan-sapi-perah`). */
+  localePath?: string;
+};
+
+const Header: React.FC<HeaderProps> = ({ variant = 'home', localePath = '' }) => {
+  const isHome = variant === 'home';
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(!isHome);
+  // SSR/first paint on the home page: assume the hero CTA is visible so only ONE "Pesan Sample" shows.
+  const [heroCtaVisible, setHeroCtaVisible] = useState(isHome);
   const t = useTranslations('nav');
   const { locale, setLocale } = useLocale();
   const { logo } = useMedia();
+  const blogLabel = BLOG_UI[locale].navLabel;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -24,8 +40,8 @@ const Header: React.FC = () => {
 
   useEffect(() => {
     const sentinel = document.getElementById('hero-top-sentinel');
-    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
+    if (!sentinel || typeof window.IntersectionObserver === 'undefined') return;
+    const io = new window.IntersectionObserver(
       (entries) => {
         setScrolled(!entries[0]?.isIntersecting);
       },
@@ -35,18 +51,39 @@ const Header: React.FC = () => {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    const target = isHome ? document.getElementById(HERO_PRIMARY_CTA_ID) : null;
+    // Fallback: no hero CTA on this page or no IntersectionObserver support -> header CTA always visible.
+    if (!target || typeof window.IntersectionObserver === 'undefined') {
+      setHeroCtaVisible(false);
+      return;
+    }
+    const io = new window.IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (entry) setHeroCtaVisible(entry.isIntersecting);
+      },
+      { rootMargin: `-${HEADER_OFFSET_PX}px 0px 0px 0px`, threshold: 0 },
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, [isHome]);
+
+  const homeBase = isHome ? '' : `/${locale}`;
   const navItems = [
-    { href: '#products', label: t('products') as string },
-    { href: '#highlights', label: t('highlights') as string },
-    { href: '#palatability', label: t('proof') as string },
-    { href: '#stories', label: t('stories') as string },
-    { href: '#consultation', label: t('contact') as string },
+    { href: `${homeBase}#products`, label: t('products') as string },
+    { href: `${homeBase}#highlights`, label: t('highlights') as string },
+    { href: `${homeBase}#palatability`, label: t('proof') as string },
+    { href: `${homeBase}#stories`, label: t('stories') as string },
+    { href: `${homeBase}#consultation`, label: t('contact') as string },
   ];
+  const blogHref = `/${locale}/blog`;
+  const ctaHidden = heroCtaVisible;
 
   const handleLocale = (next: Locale) => {
     if (next === locale) return;
     trackEvent('language_switch', { locale, target_locale: next });
-    setLocale(next);
+    setLocale(next, localePath);
     setIsOpen(false);
   };
 
@@ -73,7 +110,7 @@ const Header: React.FC = () => {
           />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex xl:gap-7">
           {navItems.map((item) => (
             <a
               key={item.href}
@@ -83,6 +120,12 @@ const Header: React.FC = () => {
               {item.label}
             </a>
           ))}
+          <Link
+            href={blogHref}
+            className="whitespace-nowrap text-sm font-medium text-hifeed-ink/80 transition-colors hover:text-hifeed-cta"
+          >
+            {blogLabel}
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -109,9 +152,15 @@ const Header: React.FC = () => {
           </div>
 
           <a
-            href="#consultation"
+            id="header-cta"
+            href={`${homeBase}#consultation`}
             onClick={() => trackEvent('cta_click', { locale, location: 'header' })}
-            className="whitespace-nowrap rounded-full bg-hifeed-cta px-5 py-2 text-sm font-semibold text-white transition-transform hover:bg-hifeed-forest active:scale-[0.98]"
+            aria-hidden={ctaHidden || undefined}
+            tabIndex={ctaHidden ? -1 : undefined}
+            data-state={ctaHidden ? 'hidden' : 'visible'}
+            className={`whitespace-nowrap rounded-full bg-hifeed-cta px-5 py-2 text-sm font-semibold text-white transition-[opacity,visibility,transform,background-color] duration-200 hover:bg-hifeed-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hifeed-cta focus-visible:ring-offset-2 active:scale-[0.98] ${
+              ctaHidden ? 'pointer-events-none invisible opacity-0' : 'visible opacity-100'
+            }`}
           >
             {t('orderCta') as string}
           </a>
@@ -169,8 +218,15 @@ const Header: React.FC = () => {
                 {item.label}
               </a>
             ))}
+            <Link
+              href={blogHref}
+              onClick={() => setIsOpen(false)}
+              className="rounded-xl px-3 py-2.5 text-base font-semibold text-hifeed-ink hover:bg-white"
+            >
+              {blogLabel}
+            </Link>
             <a
-              href="#consultation"
+              href={`${homeBase}#consultation`}
               onClick={() => {
                 setIsOpen(false);
                 trackEvent('cta_click', { locale, location: 'mobile_menu' });

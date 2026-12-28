@@ -87,6 +87,11 @@ export function sanitizeWhatsappDigits(raw: string): string {
   return digits.length >= 8 && digits.length <= 16 ? digits : '6285117626252';
 }
 
+export function buildWhatsappMessageUrl(whatsappNumber: string, message: string): string {
+  const digits = sanitizeWhatsappDigits(whatsappNumber);
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
 export function validateContactPayload(raw: unknown): ValidationResult {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, errors: { _form: 'Invalid request payload' } };

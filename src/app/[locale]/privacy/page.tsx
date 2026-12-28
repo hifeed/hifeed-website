@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { getSiteContent } from '../../../sanity/content';
 import { defaultLocale, isLocale, locales } from '../../../i18n/config';
 
@@ -41,7 +41,7 @@ export default async function PrivacyPage({ params }: Props) {
           href={`/${locale}`}
           className="inline-flex items-center gap-2 text-sm font-semibold text-hifeed-cta hover:text-hifeed-cta-hover"
         >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+          <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
           {l.backHome}
         </Link>
         <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-hifeed-ink sm:text-4xl">
