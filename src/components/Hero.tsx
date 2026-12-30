@@ -131,7 +131,7 @@ const Hero: React.FC = () => {
                 id="hero-heading"
                 className="font-display text-[38px] font-bold leading-[1.03] tracking-[-0.03em] text-hifeed-ink sm:text-[50px] lg:text-[56px] xl:text-[64px]"
               >
-                <span className="block">{beforeHighlight.trim()}</span>
+                <span className="block">{beforeHighlight.trim()}{' '}</span>
                 <span className="block text-hifeed-cta">
                   {highlight}
                   {afterHighlight}

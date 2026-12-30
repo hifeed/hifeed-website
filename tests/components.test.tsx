@@ -52,7 +52,7 @@ describe('HiFeed Product-First UI Components (Positive, Negative, A11y, & Anti-B
     expect(container.textContent).not.toMatch(/MRV/i);
     const poster = container.querySelector('img[src="/images/hero-product-poster.webp"]');
     expect(poster).not.toBeNull();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Pakan Lengkap/i);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Pakan sapi lengkap, tanpa ngarit/i);
   });
 
   it('ProductHighlights renders scoop anatomy image with 4 crisp callouts and zero raw-ingredient trade secrets', () => {
