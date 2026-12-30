@@ -401,7 +401,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
   },
   id: {
     meta: {
-      title: 'HiFeed | Pelet Pakan Sapi Lengkap, Green Concentrate & Silase',
+      title: 'Pakan Sapi Lengkap: Pelet, Konsentrat & Silase | HiFeed',
       description:
         'Pakan sapi modern siap saji dari HiFeed: Complete Feed Pellet KOPT 1-1, Green Concentrate, dan Silase. Hemat biaya 30%, tanpa ngarit, metana turun 50%.',
       ogImageAlt: 'Pelet Pakan Sapi Lengkap HiFeed KOPT 1-1 untuk peternakan modern',
@@ -417,8 +417,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       skipToContent: 'Langsung ke konten utama',
     },
     hero: {
-      title: 'Pakan Lengkap. {highlight}',
-      highlight: 'Untung Lebih Besar.',
+      title: 'Pakan sapi lengkap, {highlight}',
+      highlight: 'tanpa ngarit setiap hari.',
       subtitle:
         'Pelet & silase siap saji untuk sapi potong dan perah. Hemat biaya 30%, tanpa ngarit, metana -50%.',
       primaryCta: 'Pesan Sample',
